@@ -1,0 +1,435 @@
+import imgArbolRegalos from '../assets/images/polaroid_arbol_regalos_1795853099304.jpg';
+import imgBrindisAnoNuevo from '../assets/images/polaroid_brindis_ano_nuevo_1795853098887.jpg';
+import imgCafeInvierno from '../assets/images/polaroid_cafe_invierno_1795853097727.jpg';
+import imgLucesNavidad from '../assets/images/polaroid_luces_navidad_1795853097252.jpg';
+import imgNochebuenaMesa from '../assets/images/polaroid_nochebuena_mesa_1795853099404.jpg';
+
+export const STORAGE_KEYS = {
+  AUTH: 'adviento_auth_v1',
+  ADMIN_AUTH: 'adviento_admin_v1',
+  OPENED: 'adviento_opened_v1',
+  REDEEMED: 'adviento_redeemed_v1',
+  NOTIFIED_DAY: 'adviento_notified_day_v1',
+  PUSH_SENT_DAY: 'adviento_push_sent_day_v1',
+} as const;
+
+export type TipoInteraccion =
+  | 'mensaje'
+  | 'cupon'
+  | 'rasca_gana'
+  | 'musica'
+  | 'regalo_fisico';
+
+export type CategoriaEspecial = 'mesversario' | 'evento' | 'regalo' | 'normal';
+
+export interface ConfiguracionCalendario {
+  titulo: string;
+  subtitulo: string;
+  /** Clave secreta para desbloquear la pantalla de inicio (ej. aniversario DDMM) */
+  claveSecreta: string;
+  /** Código secreto de desarrollador/admin para desbloquear todos los días */
+  claveAdmin: string;
+  /** Pista mostrada debajo del campo de clave */
+  pistaClave: string;
+  /** Número de WhatsApp opcional con código de país sin '+' ni espacios (ej. '5215512345678') */
+  whatsappNumero: string;
+  nombreDestinatario: string;
+  nombreRemitente: string;
+}
+
+export interface DiaCalendario {
+  dia: number;
+  titulo: string;
+  subtitulo: string;
+  interaccion: TipoInteraccion;
+  categoriaEspecial: CategoriaEspecial;
+  etiquetaEspecial?: string;
+  /** Contenido para 'mensaje' */
+  foto?: string;
+  pieFoto?: string;
+  carta?: string;
+  /** Contenido para 'cupon' */
+  codigoCupon?: string;
+  validezCupon?: string;
+  descripcionCupon?: string;
+  mensajeWhatsapp?: string;
+  /** Contenido para 'rasca_gana' */
+  premioRasca?: string;
+  detalleRasca?: string;
+  /** Contenido para 'musica' */
+  cancionTitulo?: string;
+  cancionArtista?: string;
+  letraDestacada?: string;
+  enlaceMusica?: string;
+  plataformaMusica?: 'Spotify' | 'YouTube';
+  /** Contenido para 'regalo_fisico' */
+  pistaUbicacion?: string;
+  pistaExtra?: string;
+}
+
+export const CONFIG_CALENDARIO: ConfiguracionCalendario = {
+  titulo: 'Nuestro Diciembre',
+  subtitulo: 'Treinta y un días para celebrar lo que somos',
+  claveSecreta: '0112',
+  claveAdmin: '2810',
+  pistaClave: 'El día y mes de nuestro aniversario (4 dígitos, ej. 0112)',
+  whatsappNumero: '',
+  nombreDestinatario: 'Mi amor',
+  nombreRemitente: 'Con todo mi amor',
+};
+
+export const DIAS_CALENDARIO: DiaCalendario[] = [
+  {
+    dia: 1,
+    titulo: 'Feliz Mesversario',
+    subtitulo: 'El comienzo de nuestro mes favorito',
+    interaccion: 'mensaje',
+    categoriaEspecial: 'mesversario',
+    etiquetaEspecial: 'Feliz Mesversario',
+    foto: imgCafeInvierno,
+    pieFoto: '1 de diciembre · Nuestro primer café de invierno',
+    carta:
+      'Hoy celebramos un mes más juntos y empieza nuestro mes más bonito del año. Quise prepararte un pequeño refugio para cada mañana de diciembre: treinta y un recordatorios de cuánto me gusta caminar a tu lado, reírnos de lo cotidiano y construir recuerdos que duren toda la vida.',
+  },
+  {
+    dia: 2,
+    titulo: 'Vale por un desayuno en la cama',
+    subtitulo: 'Sin alarmas ni prisas',
+    interaccion: 'cupon',
+    categoriaEspecial: 'normal',
+    codigoCupon: 'DESAYUNO-02',
+    validezCupon: 'Válido cualquier mañana de diciembre',
+    descripcionCupon:
+      'Incluye café recién hecho, pan calientito, fruta picada y todos los mimos que quieras antes de empezar el día.',
+    mensajeWhatsapp: '¡Hola amor! Acabo de canjear el cupón del Día 2: Desayuno en la cama.',
+  },
+  {
+    dia: 3,
+    titulo: 'Nuestra canción de carretera',
+    subtitulo: 'Sube el volumen y recuerda este verso',
+    interaccion: 'musica',
+    categoriaEspecial: 'normal',
+    cancionTitulo: 'La Vie En Rose (Acoustic)',
+    cancionArtista: 'Daniela Andrade',
+    letraDestacada:
+      '“Hold me close and hold me fast, the magic spell you cast, this is la vie en rose…”',
+    enlaceMusica: 'https://open.spotify.com/search/La%20Vie%20En%20Rose%20Daniela%20Andrade',
+    plataformaMusica: 'Spotify',
+  },
+  {
+    dia: 4,
+    titulo: 'Rasca y descubre',
+    subtitulo: 'Una pequeña sorpresa para esta noche',
+    interaccion: 'rasca_gana',
+    categoriaEspecial: 'normal',
+    premioRasca: 'Noche de películas navideñas + palomitas caseras',
+    detalleRasca: 'Tú eliges la película y yo preparo la cobija más calientita de la casa.',
+  },
+  {
+    dia: 5,
+    titulo: 'Un paseo bajo las luces',
+    subtitulo: 'Para recordar nuestra tarde favorita',
+    interaccion: 'mensaje',
+    categoriaEspecial: 'normal',
+    foto: imgLucesNavidad,
+    pieFoto: 'Caminando sin prisa cuando cae la tarde',
+    carta:
+      'Me encanta cómo se ilumina tu cara cuando ves las luces de diciembre por primera vez. No importa cuántas veces pasemos por la misma calle: si voy de tu mano, siempre se siente como una escena nueva.',
+  },
+  {
+    dia: 6,
+    titulo: 'Vale por un masaje relajante',
+    subtitulo: 'Treinta minutos solo para ti',
+    interaccion: 'cupon',
+    categoriaEspecial: 'normal',
+    codigoCupon: 'RELAX-06',
+    validezCupon: 'Válido después de cualquier día pesado',
+    descripcionCupon:
+      'Vela aromática, música suave y un masaje de hombros y espalda para quitarte todo el cansancio de la semana.',
+    mensajeWhatsapp: '¡Amor! Canjeo hoy mi cupón del Día 6: Masaje relajante.',
+  },
+  {
+    dia: 7,
+    titulo: 'Banda sonora de lluvia',
+    subtitulo: 'Para escuchar abrazados',
+    interaccion: 'musica',
+    categoriaEspecial: 'normal',
+    cancionTitulo: 'Te Quiero Dijiste',
+    cancionArtista: 'Natalia Lafourcade',
+    letraDestacada:
+      '“Muñequita linda, de cabellos de oro, de dientes de perla, labios de rubí…”',
+    enlaceMusica: 'https://www.youtube.com/results?search_query=Natalia+Lafourcade+Te+Quiero+Dijiste',
+    plataformaMusica: 'YouTube',
+  },
+  {
+    dia: 8,
+    titulo: 'Rasca tu premio de media semana',
+    subtitulo: 'Desliza el dedo sobre la lámina dorada',
+    interaccion: 'rasca_gana',
+    categoriaEspecial: 'normal',
+    premioRasca: 'Postre sorpresa a tu elección hoy',
+    detalleRasca: 'Helado, churros, crepa o pastel de chocolate: tú mandas el antojo.',
+  },
+  {
+    dia: 9,
+    titulo: 'Lo que más admiro de ti',
+    subtitulo: 'Una nota breve de mitad de semana',
+    interaccion: 'mensaje',
+    categoriaEspecial: 'normal',
+    foto: imgCafeInvierno,
+    pieFoto: 'Tus pequeños gestos que lo cambian todo',
+    carta:
+      'A veces no te lo digo suficiente, pero admiro profundamente tu ternura, tu paciencia y la forma en la que haces sentir en casa a quienes te rodean. Gracias por ser mi lugar seguro.',
+  },
+  {
+    dia: 10,
+    titulo: 'Vale por una cita de café y librería',
+    subtitulo: 'Sin mirar el reloj',
+    interaccion: 'cupon',
+    categoriaEspecial: 'normal',
+    codigoCupon: 'LIBROS-10',
+    validezCupon: 'Válido cualquier tarde libre',
+    descripcionCupon:
+      'Vamos a recorrer estantes sin prisa, elegimos un libro o revista y nos quedamos tomando algo calientito.',
+    mensajeWhatsapp: '¡Cupón del Día 10 canjeado! Vamos por nuestro café y libros.',
+  },
+  {
+    dia: 11,
+    titulo: 'Melodía para cocinar juntos',
+    subtitulo: 'Dale play antes de cenar',
+    interaccion: 'musica',
+    categoriaEspecial: 'normal',
+    cancionTitulo: 'Lover',
+    cancionArtista: 'Taylor Swift',
+    letraDestacada:
+      '“Can I go where you go? Can we always be this close forever and ever?”',
+    enlaceMusica: 'https://open.spotify.com/search/Lover%20Taylor%20Swift',
+    plataformaMusica: 'Spotify',
+  },
+  {
+    dia: 12,
+    titulo: 'Pista secreta: Abrigo de invierno',
+    subtitulo: 'Hay algo envuelto esperándote hoy',
+    interaccion: 'regalo_fisico',
+    categoriaEspecial: 'regalo',
+    etiquetaEspecial: 'Regalo misterioso',
+    pistaUbicacion:
+      'Busca detrás de los abrigos en el clóset o en el rincón donde guardamos la ropa de frío. Ahí esperan nuestros suéteres navideños para estrenar juntos.',
+    pistaExtra: 'Pista extra: Viene en una bolsa de papel kraft con un listón rojo vino.',
+  },
+  {
+    dia: 13,
+    titulo: 'Pista secreta: Para tus mañanas',
+    subtitulo: 'Segundo tesoro escondido',
+    interaccion: 'regalo_fisico',
+    categoriaEspecial: 'regalo',
+    etiquetaEspecial: 'Regalo misterioso',
+    pistaUbicacion:
+      'Abre el cajón donde guardamos las tazas especiales o la alacena del té. Hay un detalle calientito pensado para nuestras mañanas de diciembre.',
+    pistaExtra: 'Pista extra: Si ves un sobre pequeño con tu nombre, estás justo en el lugar.',
+  },
+  {
+    dia: 14,
+    titulo: 'Rasca y gana una escapada',
+    subtitulo: 'Descubre el plan de este fin',
+    interaccion: 'rasca_gana',
+    categoriaEspecial: 'normal',
+    premioRasca: 'Paseo al atardecer con chocolate caliente',
+    detalleRasca: 'Llevaremos los suéteres nuevos y nos tomaremos nuestra foto oficial de diciembre.',
+  },
+  {
+    dia: 15,
+    titulo: 'Mitad de mes contigo',
+    subtitulo: 'Quince días para cerrar el año',
+    interaccion: 'mensaje',
+    categoriaEspecial: 'normal',
+    foto: imgArbolRegalos,
+    pieFoto: '15 de diciembre · La casa huele a pino y canela',
+    carta:
+      'Ya llegamos a la mitad del calendario. Me emociona pensar que lo mejor de este mes todavía viene en camino y que cada año nuevo contigo se vuelve una historia aún más bonita.',
+  },
+  {
+    dia: 16,
+    titulo: 'Vale por cena hecha por mí',
+    subtitulo: 'Menú de tres tiempos en casa',
+    interaccion: 'cupon',
+    categoriaEspecial: 'normal',
+    codigoCupon: 'CHEF-16',
+    validezCupon: 'Válido previa reservación con un abrazo',
+    descripcionCupon:
+      'Tú te sientas con una copa en la mano mientras yo preparo tu platillo favorito de principio a fin y lavo todos los platos.',
+    mensajeWhatsapp: '¡Canjeo mi cupón del Día 16! Hoy cocinas tú, chef.',
+  },
+  {
+    dia: 17,
+    titulo: 'Clásico navideño para bailar en la sala',
+    subtitulo: 'Ritmo suave junto al árbol',
+    interaccion: 'musica',
+    categoriaEspecial: 'normal',
+    cancionTitulo: 'Christmas (Baby Please Come Home)',
+    cancionArtista: 'Michael Bublé',
+    letraDestacada:
+      '“The snow is coming down, I’m watching it fall, lots of people around, baby please come home…”',
+    enlaceMusica: 'https://open.spotify.com/search/Christmas%20Baby%20Please%20Come%20Home%20Michael%20Buble',
+    plataformaMusica: 'Spotify',
+  },
+  {
+    dia: 18,
+    titulo: 'Rasca tu deseo de hoy',
+    subtitulo: 'Limpia el dorado para verlo',
+    interaccion: 'rasca_gana',
+    categoriaEspecial: 'normal',
+    premioRasca: 'Comodín: Yo hago tu pendiente más aburrido hoy',
+    detalleRasca: 'Mandado, llamada o tarea de la casa: hoy me toca resolverlo por ti.',
+  },
+  {
+    dia: 19,
+    titulo: 'Fotos que aún no tomamos',
+    subtitulo: 'Pequeño recuerdo de invierno',
+    interaccion: 'mensaje',
+    categoriaEspecial: 'normal',
+    foto: imgLucesNavidad,
+    pieFoto: 'Promesa de más paseos nocturnos',
+    carta:
+      'Quiero que sigamos coleccionando momentos sencillos: caminatas con las manos en los bolsillos, risas en el tráfico y conversaciones largas cuando todos ya están dormidos.',
+  },
+  {
+    dia: 20,
+    titulo: 'Vale por tarde de juegos de mesa',
+    subtitulo: 'Sin distracciones ni teléfonos',
+    interaccion: 'cupon',
+    categoriaEspecial: 'normal',
+    codigoCupon: 'JUEGOS-20',
+    validezCupon: 'Válido este fin de semana',
+    descripcionCupon:
+      'Dos horas de partidas seguidas, botanas ricas y revancha obligatoria si pierdes la primera ronda.',
+    mensajeWhatsapp: '¡Día 20 canjeado! Prepárate para nuestra tarde de juegos.',
+  },
+  {
+    dia: 21,
+    titulo: 'Solsticio de invierno',
+    subtitulo: 'La noche más larga, abrazados',
+    interaccion: 'musica',
+    categoriaEspecial: 'normal',
+    cancionTitulo: 'Bésame Mucho',
+    cancionArtista: 'Andrea Bocelli',
+    letraDestacada:
+      '“Bésame, bésame mucho, como si fuera esta noche la última vez…”',
+    enlaceMusica: 'https://www.youtube.com/results?search_query=Andrea+Bocelli+Besame+Mucho',
+    plataformaMusica: 'YouTube',
+  },
+  {
+    dia: 22,
+    titulo: 'Rasca la antesala festiva',
+    subtitulo: 'Un mimo previo a las fiestas',
+    interaccion: 'rasca_gana',
+    categoriaEspecial: 'normal',
+    premioRasca: 'Botella de vino o chocolate artesanal para brindar',
+    detalleRasca: 'Guardado especialmente para abrir cuando pongamos nuestra playlist navideña.',
+  },
+  {
+    dia: 23,
+    titulo: 'Víspera de Nochebuena',
+    subtitulo: 'A un suspiro del 24',
+    interaccion: 'cupon',
+    categoriaEspecial: 'normal',
+    codigoCupon: 'VISPERA-23',
+    validezCupon: 'Válido hoy o mañana por la mañana',
+    descripcionCupon:
+      'Vale por ir juntos a comprar pan dulce recién salido del horno y preparar la mesa sin estrés.',
+    mensajeWhatsapp: '¡Cupón del Día 23 listo! Vamos por pan calientito para Nochebuena.',
+  },
+  {
+    dia: 24,
+    titulo: 'Nochebuena juntos',
+    subtitulo: 'Velas, mesa puesta y gratitud',
+    interaccion: 'mensaje',
+    categoriaEspecial: 'evento',
+    etiquetaEspecial: 'Nochebuena',
+    foto: imgNochebuenaMesa,
+    pieFoto: '24 de diciembre · Nuestra mesa iluminada',
+    carta:
+      'Feliz Nochebuena, mi amor. De todo lo que agradezco este año, tenerte frente a mí esta noche es el regalo más grande. Que nunca nos falten motivos para brindar, mirarnos con calma y celebrar la vida juntos.',
+  },
+  {
+    dia: 25,
+    titulo: 'Mañana de Navidad',
+    subtitulo: 'Corre a buscar tu regalo debajo del árbol',
+    interaccion: 'regalo_fisico',
+    categoriaEspecial: 'evento',
+    etiquetaEspecial: 'Navidad',
+    pistaUbicacion:
+      '¡Feliz Navidad! Mira detrás de las ramas más bajas del árbol, justo donde se esconde la caja envuelta con listón dorado y una tarjeta escrita a mano.',
+    pistaExtra: 'Pista extra: Lleva tu nombre en el frente y está pensada para nuestras próximas aventuras.',
+  },
+  {
+    dia: 26,
+    titulo: 'Recalentado y calma',
+    subtitulo: 'Un día lento para descansar',
+    interaccion: 'cupon',
+    categoriaEspecial: 'normal',
+    codigoCupon: 'PIJAMA-26',
+    validezCupon: 'Válido todo el día',
+    descripcionCupon:
+      'Permiso oficial para pasar el día en pijama, ver series seguidas y comer recalentado en el sillón.',
+    mensajeWhatsapp: '¡Canjeo el Día 26! Hoy es día oficial de pijama y descanso.',
+  },
+  {
+    dia: 27,
+    titulo: 'Melodía para cerrar la semana',
+    subtitulo: 'Una canción que siempre me recuerda a ti',
+    interaccion: 'musica',
+    categoriaEspecial: 'normal',
+    cancionTitulo: 'Eres',
+    cancionArtista: 'Café Tacvba',
+    letraDestacada:
+      '“Eres lo que más quiero en este mundo, eso eres…”',
+    enlaceMusica: 'https://open.spotify.com/search/Eres%20Cafe%20Tacvba',
+    plataformaMusica: 'Spotify',
+  },
+  {
+    dia: 28,
+    titulo: 'Rasca un recuerdo del futuro',
+    subtitulo: '¿Qué planeamos para el próximo año?',
+    interaccion: 'rasca_gana',
+    categoriaEspecial: 'normal',
+    premioRasca: 'Planeación de nuestra primera escapada del año nuevo',
+    detalleRasca: 'Esta noche elegimos destino en el mapa y empezamos a soñar las fechas.',
+  },
+  {
+    dia: 29,
+    titulo: 'Lo que nos dejó este año',
+    subtitulo: 'A tres días de despedir diciembre',
+    interaccion: 'mensaje',
+    categoriaEspecial: 'normal',
+    foto: imgArbolRegalos,
+    pieFoto: 'Últimos días con las luces encendidas',
+    carta:
+      'Miro atrás estos meses y me doy cuenta de cuánto crecimos juntos. Incluso en los días difíciles supimos encontrarnos la mano. Me siento muy afortunado de empezar otro ciclo contigo.',
+  },
+  {
+    dia: 30,
+    titulo: 'Antesala de Año Nuevo',
+    subtitulo: 'Ritual íntimo para despedir el año',
+    interaccion: 'cupon',
+    categoriaEspecial: 'evento',
+    etiquetaEspecial: 'Pre-Año Nuevo',
+    codigoCupon: 'RITUAL-30',
+    validezCupon: 'Válido la noche del 30 de diciembre',
+    descripcionCupon:
+      'Vale por una cita solo para nosotros dos antes del bullicio del 31: escribimos tres deseos compartidos para el año que viene y brindamos por ellos.',
+    mensajeWhatsapp: '¡Canjeo el cupón del Día 30! Listo para nuestro ritual de Pre-Año Nuevo.',
+  },
+  {
+    dia: 31,
+    titulo: '¡Feliz Fin de Año, mi amor!',
+    subtitulo: 'Por otros doce meses tomados de la mano',
+    interaccion: 'mensaje',
+    categoriaEspecial: 'evento',
+    etiquetaEspecial: 'Fin de Año',
+    foto: imgBrindisAnoNuevo,
+    pieFoto: '31 de diciembre · Nuestro último brindis del año',
+    carta:
+      'Llegamos al día 31. Gracias por cada risa, cada abrazo y cada instante de este diciembre inolvidable. Cuando den las doce campanadas, mi único deseo es seguir escribiendo contigo cada página del año que empieza.',
+  },
+];
