@@ -70,7 +70,7 @@ export interface DiaCalendario {
 export const CONFIG_CALENDARIO: ConfiguracionCalendario = {
   titulo: 'Nuestro Diciembre',
   subtitulo: 'Treinta y un días para celebrar lo que somos',
-  claveSecreta: '0112',
+  claveSecreta: '0105',
   claveAdmin: '2810',
   pistaClave: 'El día y mes de nuestro aniversario (4 dígitos, ej. 0112)',
   whatsappNumero: '',
