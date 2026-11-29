@@ -82,14 +82,14 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
   {
     dia: 1,
     titulo: 'Feliz Mesversario',
-    subtitulo: 'El comienzo de nuestro mes favorito',
+    subtitulo: 'Último mes del año',
     interaccion: 'mensaje',
     categoriaEspecial: 'mesversario',
     etiquetaEspecial: 'Feliz Mesversario',
     foto: imgCafeInvierno,
     pieFoto: '1 de diciembre · Nuestro primer café de invierno',
     carta:
-      'Hoy celebramos un mes más juntos y empieza nuestro mes más bonito del año. Quise prepararte un pequeño refugio para cada mañana de diciembre: treinta y un recordatorios de cuánto me gusta caminar a tu lado, reírnos de lo cotidiano y construir recuerdos que duren toda la vida.',
+      'Hoy celebramos un mes más juntos y empieza el mes más bonito del año. Quise prepararte un pequeño regalo para cada mañana de diciembre: treinta y un recordatorios de cuánto me gusta caminar a tu lado, reírnos lo mucho que me gusta estar contigo y construir recuerdos que duren toda la vida.',
   },
   {
     dia: 2,
