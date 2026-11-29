@@ -68,14 +68,14 @@ export interface DiaCalendario {
 }
 
 export const CONFIG_CALENDARIO: ConfiguracionCalendario = {
-  titulo: 'Nuestro Diciembre',
-  subtitulo: 'Treinta y un días para celebrar lo que somos',
+  titulo: 'Diciembre :3',
+  subtitulo: 'Te he preparado muchas sorpresas para este mes',
   claveSecreta: '0105',
   claveAdmin: '2810',
-  pistaClave: 'El día y mes de nuestro aniversario (4 dígitos, ej. 0112)',
+  pistaClave: 'El día y mes de nuestro aniversario ( no fue en marzo :v)',
   whatsappNumero: '',
-  nombreDestinatario: 'Mi amor',
-  nombreRemitente: 'Con todo mi amor',
+  nombreDestinatario: 'Para mi princesa bonita',
+  nombreRemitente: 'De Mayk',
 };
 
 export const DIAS_CALENDARIO: DiaCalendario[] = [
