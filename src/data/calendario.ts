@@ -1,3 +1,4 @@
+import img1 from '../assets/images/Img1.jpg';
 import imgArbolRegalos from '../assets/images/polaroid_arbol_regalos_1795853099304.jpg';
 import imgBrindisAnoNuevo from '../assets/images/polaroid_brindis_ano_nuevo_1795853098887.jpg';
 import imgCafeInvierno from '../assets/images/polaroid_cafe_invierno_1795853097727.jpg';
@@ -86,8 +87,8 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
     interaccion: 'mensaje',
     categoriaEspecial: 'mesversario',
     etiquetaEspecial: 'Feliz Mesversario',
-    foto: imgCafeInvierno,
-    pieFoto: '1 de diciembre · Nuestro primer café de invierno',
+    foto: img1,
+    pieFoto: '1 de diciembre · Hoy hace unos meses ',
     carta:
       'Hoy celebramos un mes más juntos y empieza el mes más bonito del año. Quise prepararte un pequeño regalo para cada mañana de diciembre: treinta y un recordatorios de cuánto me gusta caminar a tu lado, reírnos lo mucho que me gusta estar contigo y construir recuerdos que duren toda la vida.',
   },
