@@ -8,6 +8,7 @@ import {
   STORAGE_KEYS,
 } from './data/calendario';
 import { CalendarCard } from './components/CalendarCard';
+import { CelestialBackdrop } from './components/CelestialAccents';
 import { CountdownBanner } from './components/CountdownBanner';
 import { DayModal } from './components/DayModal';
 import { LockScreen } from './components/LockScreen';
@@ -182,7 +183,8 @@ export default function App() {
       : null;
 
   return (
-    <div className="min-h-[100dvh] bg-[#FAF6F0] text-[#241916]">
+    <div className="relative min-h-[100dvh] bg-[#FAF6F0] text-[#241916]">
+      <CelestialBackdrop />
       {/* Barra superior compacta (<= 15% móvil) */}
       <header className="sticky top-0 z-30 border-b border-[#C69C4A]/25 bg-[#FAF6F0]/90 backdrop-blur-md pt-safe">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
@@ -213,7 +215,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pt-8">
+      <main className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pt-8">
         {/* Encabezado editorial */}
         <section className="mb-6 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -330,7 +332,7 @@ export default function App() {
         </section>
       </main>
 
-      <footer className="border-t border-[#C69C4A]/20 px-4 py-6 text-center text-xs text-[#6C5B53]">
+      <footer className="relative z-10 border-t border-[#C69C4A]/20 px-4 py-6 text-center text-xs text-[#6C5B53]">
         Hecho con amor para nuestro diciembre
       </footer>
 

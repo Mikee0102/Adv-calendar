@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { CalendarHeart } from 'lucide-react';
 import { getCountdownParts } from '../utils/dateLogic';
+import { CardCelestialSparkle } from './CelestialAccents';
 
 interface CountdownBannerProps {
   targetDate: Date;
@@ -21,9 +22,17 @@ export const CountdownBanner: React.FC<CountdownBannerProps> = ({ targetDate }) 
   return (
     <section
       aria-label="Cuenta regresiva hacia el 1 de diciembre"
-      className="rounded-3xl border border-[#C69C4A]/45 bg-[#FFFEFA] p-5 shadow-xs sm:p-7"
+      className="relative overflow-hidden rounded-3xl border border-[#C69C4A]/45 bg-[#FFFEFA] p-5 shadow-xs sm:p-7"
     >
-      <div className="flex flex-col items-center text-center">
+      <CardCelestialSparkle
+        variant="wine"
+        className="pointer-events-none absolute left-2 top-2 h-14 w-16 opacity-55"
+      />
+      <CardCelestialSparkle
+        variant="forest"
+        className="pointer-events-none absolute bottom-2 right-2 h-14 w-16 -scale-x-100 opacity-55"
+      />
+      <div className="relative z-10 flex flex-col items-center text-center">
         <div className="flex items-center gap-2 text-xs font-medium text-[#1E4332]">
           <CalendarHeart className="h-4 w-4 text-[#C69C4A]" aria-hidden="true" />
           <span>Cuenta regresiva hacia el 1 de diciembre</span>

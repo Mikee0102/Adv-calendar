@@ -10,6 +10,7 @@ import {
   Ticket,
 } from 'lucide-react';
 import { DiaCalendario } from '../data/calendario';
+import { CardCelestialSparkle } from './CelestialAccents';
 
 interface CalendarCardProps {
   item: DiaCalendario;
@@ -117,12 +118,26 @@ export const CalendarCard: React.FC<CalendarCardProps> = ({
           ? `Día ${item.dia} de diciembre: ${item.titulo}${isOpened ? ' (abierto)' : ''}`
           : `Día ${item.dia} de diciembre, bloqueado hasta su fecha`
       }
-      className={`group relative flex flex-col justify-between rounded-2xl border p-4 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A1E2E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF6F0] ${
+      className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border p-4 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A1E2E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF6F0] ${
         unlocked ? 'active:scale-[0.98]' : 'opacity-85'
       } ${
         isMesversario || isEvento ? 'min-h-[136px] sm:min-h-[144px]' : 'min-h-[124px]'
       } ${spanClass} ${surfaceStyle}`}
     >
+      <CardCelestialSparkle
+        variant={
+          !unlocked
+            ? 'gold'
+            : isDarkEventCard
+              ? 'light'
+              : isMesversario || isRegalo
+                ? 'wine'
+                : 'forest'
+        }
+        className={`pointer-events-none absolute -bottom-1 right-1 ${
+          isMesversario || isEvento ? 'h-14 w-16 opacity-75' : 'h-11 w-14 opacity-55'
+        } ${!unlocked ? 'opacity-30' : ''}`}
+      />
       {/* Fila superior: etiqueta o número + estado */}
       <div className="flex w-full items-start justify-between gap-2">
         <div className="flex flex-col">

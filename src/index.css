@@ -118,11 +118,32 @@
   animation: gentle-shake 0.35s ease-in-out;
 }
 
+@keyframes celestial-twinkle {
+  0%, 100% {
+    opacity: 0.42;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.06);
+  }
+}
+
+.animate-twinkle {
+  animation: celestial-twinkle 4.2s ease-in-out infinite;
+}
+
+.animate-twinkle-slow {
+  animation: celestial-twinkle 6.4s ease-in-out infinite 1.1s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .gift-shimmer::after,
   .animate-vinyl,
   .animate-stamp,
-  .animate-shake {
+  .animate-shake,
+  .animate-twinkle,
+  .animate-twinkle-slow {
     animation: none !important;
   }
 }

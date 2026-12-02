@@ -74,7 +74,7 @@ export const CONFIG_CALENDARIO: ConfiguracionCalendario = {
   claveSecreta: '0105',
   claveAdmin: '2810',
   pistaClave: 'El día y mes de nuestro aniversario ( no fue en marzo :v)',
-  whatsappNumero: '',
+  whatsappNumero: '522411789123',
   nombreDestinatario: 'Para mi princesa bonita',
   nombreRemitente: 'De Mayk',
 };
@@ -94,15 +94,15 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
   },
   {
     dia: 2,
-    titulo: 'Vale por un desayuno en la cama',
-    subtitulo: 'Sin alarmas ni prisas',
+    titulo: 'Vale por un frappé navideño ',
+    subtitulo: 'Espero te hayan gustado los cuernitos de regalo por nuestro Mesversario, vendrán cosas mejores estos días :3',
     interaccion: 'cupon',
     categoriaEspecial: 'normal',
-    codigoCupon: 'DESAYUNO-02',
-    validezCupon: 'Válido cualquier mañana de diciembre',
+    codigoCupon: 'FRAPPÉ-02',
+    validezCupon: 'Válido cualquier día de diciembre',
     descripcionCupon:
-      'Incluye café recién hecho, pan calientito, fruta picada y todos los mimos que quieras antes de empezar el día.',
-    mensajeWhatsapp: '¡Hola amor! Acabo de canjear el cupón del Día 2: Desayuno en la cama.',
+      'Incluye frappé recién hecho, opción adicional de otro producto para acompañarlo y un paseo al lugar de preferencia.',
+    mensajeWhatsapp: '¡Hola amor! Acabo de canjear el cupón del Día 2: Frappé y paseo.',
   },
   {
     dia: 3,

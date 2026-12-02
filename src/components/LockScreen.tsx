@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, Heart, KeyRound } from 'lucide-react';
 import { CONFIG_CALENDARIO } from '../data/calendario';
+import { CardCelestialSparkle, CelestialBackdrop } from './CelestialAccents';
 
 interface LockScreenProps {
   onUnlock: (role: 'user' | 'admin') => void;
@@ -32,7 +33,8 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
   };
 
   return (
-    <main className="relative flex min-h-[100dvh] flex-col items-center justify-center bg-[#FAF6F0] px-5 py-10">
+    <main className="relative flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden bg-[#FAF6F0] px-5 py-10">
+      <CelestialBackdrop />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-45"
@@ -43,10 +45,18 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
       />
 
       <section
-        className={`relative z-10 w-full max-w-md rounded-3xl border border-[#C69C4A]/45 bg-[#FFFEFA] p-7 shadow-sm sm:p-9 ${
+        className={`relative z-10 w-full max-w-md overflow-hidden rounded-3xl border border-[#C69C4A]/45 bg-[#FFFEFA]/95 p-7 shadow-sm backdrop-blur-[2px] sm:p-9 ${
           shake ? 'animate-shake' : ''
         }`}
       >
+        <CardCelestialSparkle
+          variant="wine"
+          className="pointer-events-none absolute right-3 top-3 h-14 w-16 opacity-65"
+        />
+        <CardCelestialSparkle
+          variant="forest"
+          className="pointer-events-none absolute bottom-2 left-2 h-12 w-14 rotate-12 opacity-45"
+        />
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#C69C4A]/40 bg-[#FAF6F0] text-[#7A1E2E]">
           <Heart className="h-6 w-6 fill-[#7A1E2E]/15" aria-hidden="true" />
         </div>

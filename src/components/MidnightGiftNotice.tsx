@@ -1,6 +1,7 @@
 import React from 'react';
 import { Gift, Sparkles, X } from 'lucide-react';
 import { DiaCalendario } from '../data/calendario';
+import { CardCelestialSparkle } from './CelestialAccents';
 
 interface MidnightGiftNoticeProps {
   dayItem: DiaCalendario;
@@ -17,9 +18,13 @@ export const MidnightGiftNotice: React.FC<MidnightGiftNoticeProps> = ({
     <section
       role="status"
       aria-live="polite"
-      className="mb-6 rounded-3xl border border-[#C69C4A] bg-gradient-to-r from-[#FFFEFA] via-[#FAF3E6] to-[#F5E8CE] p-4 shadow-sm sm:p-5"
+      className="relative mb-6 overflow-hidden rounded-3xl border border-[#C69C4A] bg-gradient-to-r from-[#FFFEFA] via-[#FAF3E6] to-[#F5E8CE] p-4 shadow-sm sm:p-5"
     >
-      <div className="flex items-start justify-between gap-3">
+      <CardCelestialSparkle
+        variant="wine"
+        className="pointer-events-none absolute bottom-1 right-3 h-14 w-16 opacity-65"
+      />
+      <div className="relative z-10 flex items-start justify-between gap-3">
         <div className="flex items-start gap-3.5">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#7A1E2E] text-[#D9B462] shadow-xs">
             <Gift className="h-5 w-5" aria-hidden="true" />

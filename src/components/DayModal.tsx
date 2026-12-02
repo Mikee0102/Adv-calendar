@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { CONFIG_CALENDARIO, DiaCalendario } from '../data/calendario';
+import { CardCelestialSparkle } from './CelestialAccents';
 import { ScratchCardView } from './interactions/ScratchCardView';
 
 interface DayModalProps {
@@ -103,10 +104,14 @@ export const DayModal: React.FC<DayModalProps> = ({
         </div>
 
         {/* Contenido con scroll */}
-        <div className="overflow-y-auto px-6 py-6 pb-safe">
+        <div className="relative overflow-y-auto px-6 py-6 pb-safe">
+          <CardCelestialSparkle
+            variant="wine"
+            className="pointer-events-none absolute right-4 top-3 h-14 w-16 opacity-65"
+          />
           <h2
             id="modal-day-title"
-            className="font-display text-3xl font-semibold leading-tight text-[#7A1E2E] text-balance"
+            className="font-display pr-14 text-3xl font-semibold leading-tight text-[#7A1E2E] text-balance"
           >
             {item.titulo}
           </h2>
@@ -225,6 +230,9 @@ export const DayModal: React.FC<DayModalProps> = ({
                       <MessageCircle className="h-4 w-4" aria-hidden="true" />
                       <span>Avisar por WhatsApp</span>
                     </a>
+                    <p className="text-center text-[11px] text-[#6C5B53] tabular-nums">
+                      Mensaje precargado para +52 241 178 9123
+                    </p>
                   </div>
                 )}
               </div>
