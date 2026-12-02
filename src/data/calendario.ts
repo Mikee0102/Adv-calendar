@@ -73,7 +73,7 @@ export const CONFIG_CALENDARIO: ConfiguracionCalendario = {
   subtitulo: 'Te he preparado muchas sorpresas para este mes',
   claveSecreta: '0105',
   claveAdmin: '2810',
-  pistaClave: 'El día y mes de nuestro aniversario ( no fue en marzo :v)',
+  pistaClave: 'El día y mes de nuestro aniversario. Recuerda actualizar la app para tener un mejor regalo ❤️',
   whatsappNumero: '522411789123',
   nombreDestinatario: 'Para mi princesa bonita',
   nombreRemitente: 'De Mayk',
