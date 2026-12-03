@@ -106,16 +106,16 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
   },
   {
     dia: 3,
-    titulo: 'Nuestra canción de carretera',
-    subtitulo: 'Sube el volumen y recuerda este verso',
+    titulo: 'Hoy es día de cancioncita ❤️',
+    subtitulo: 'Sé que estos días han sido pesados con el cierre de la uni y mil pendientes encima',
     interaccion: 'musica',
     categoriaEspecial: 'normal',
-    cancionTitulo: 'La Vie En Rose (Acoustic)',
-    cancionArtista: 'Daniela Andrade',
+    cancionTitulo: 'Magic Shop',
+    cancionArtista: 'BTS 💖',
     letraDestacada:
-      '“Hold me close and hold me fast, the magic spell you cast, this is la vie en rose…”',
-    enlaceMusica: 'https://open.spotify.com/search/La%20Vie%20En%20Rose%20Daniela%20Andrade',
-    plataformaMusica: 'Spotify',
+      '“Cuando sientas que ya no puedes más con el estrés, recuerda que aquí tienes tu propia Magic Shop abierta 24/7 para recargar energía, desconectarte del mundo y apapacharte. Tú me das lo mejor de mí, así que hoy me toca consentirte a ti, hoy y siempre 💜. Te amo.”',
+    enlaceMusica: 'https://music.youtube.com/watch?v=uDK32k8kDaQ',
+    plataformaMusica: 'YouTube',
   },
   {
     dia: 4,
