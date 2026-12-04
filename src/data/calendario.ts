@@ -120,11 +120,11 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
   {
     dia: 4,
     titulo: 'Rasca y descubre',
-    subtitulo: 'Una pequeña sorpresa para esta noche',
+    subtitulo: 'Una pequeña sorpresa',
     interaccion: 'rasca_gana',
     categoriaEspecial: 'normal',
-    premioRasca: 'Noche de películas navideñas + palomitas caseras',
-    detalleRasca: 'Tú eliges la película y yo preparo la cobija más calientita de la casa.',
+    premioRasca: 'Día de paleta de chocoplatano con... waffle?...papas?',
+    detalleRasca: 'Tú eliges uno y yo lo complemento, se aceptan opciones.',
   },
   {
     dia: 5,
