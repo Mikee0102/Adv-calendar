@@ -8,6 +8,7 @@ import {
   Music,
   Sparkles,
   Ticket,
+  Video,
 } from 'lucide-react';
 import { DiaCalendario } from '../data/calendario';
 import { CardCelestialSparkle } from './CelestialAccents';
@@ -45,14 +46,20 @@ function getGridSpanClass(item: DiaCalendario): string {
 
 function InteractionIcon({
   interaccion,
+  hasVideo,
   className,
 }: {
   interaccion: DiaCalendario['interaccion'];
+  hasVideo?: boolean;
   className?: string;
 }) {
   switch (interaccion) {
     case 'mensaje':
-      return <Camera className={className} aria-hidden="true" />;
+      return hasVideo ? (
+        <Video className={className} aria-hidden="true" />
+      ) : (
+        <Camera className={className} aria-hidden="true" />
+      );
     case 'cupon':
       return <Ticket className={className} aria-hidden="true" />;
     case 'rasca_gana':
@@ -201,7 +208,11 @@ export const CalendarCard: React.FC<CalendarCardProps> = ({
           ) : isRegalo ? (
             <Gift className="h-4 w-4" aria-hidden="true" />
           ) : (
-            <InteractionIcon interaccion={item.interaccion} className="h-4 w-4" />
+            <InteractionIcon
+              interaccion={item.interaccion}
+              hasVideo={Boolean(item.video)}
+              className="h-4 w-4"
+            />
           )}
         </div>
       </div>

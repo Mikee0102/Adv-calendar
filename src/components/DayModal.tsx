@@ -30,10 +30,12 @@ export const DayModal: React.FC<DayModalProps> = ({
   onClose,
 }) => {
   const [imgError, setImgError] = useState(false);
+  const [videoError, setVideoError] = useState(false);
   const [showExtraClue, setShowExtraClue] = useState(false);
 
   useEffect(() => {
     setImgError(false);
+    setVideoError(false);
     setShowExtraClue(false);
   }, [item?.dia]);
 
@@ -121,25 +123,41 @@ export const DayModal: React.FC<DayModalProps> = ({
             {/* 1. MENSAJE: Polaroid + Carta */}
             {item.interaccion === 'mensaje' && (
               <div className="space-y-6">
-                <figure className="mx-auto max-w-[320px] -rotate-1 rounded-sm border border-[#E5DBC9] bg-[#FFFEFA] p-3 pb-5 shadow-md">
-                  <div className="aspect-[4/3] w-full overflow-hidden bg-[#F1E9DC]">
-                    {item.foto && !imgError ? (
-                      <img
-                        src={item.foto}
-                        alt={item.pieFoto || item.titulo}
-                        referrerPolicy="no-referrer"
-                        onError={() => setImgError(true)}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#F1E9DC] to-[#E6D9C5] p-4 text-center text-[#6C5B53]">
-                        <ImageOff className="h-6 w-6 opacity-60" aria-hidden="true" />
-                        <span className="font-display text-base italic">
-                          {item.pieFoto || 'Recuerdo de diciembre'}
-                        </span>
-                      </div>
-                    )}
-                  </div>
+                <figure className="mx-auto max-w-[340px] -rotate-1 rounded-sm border border-[#E5DBC9] bg-[#FFFEFA] p-3 pb-5 shadow-md">
+                  {item.video && !videoError ? (
+                    <div className="w-full overflow-hidden bg-[#241916]">
+                      <video
+                        key={item.video}
+                        src={item.video}
+                        controls
+                        playsInline
+                        preload="metadata"
+                        onError={() => setVideoError(true)}
+                        className="max-h-[360px] w-full object-contain"
+                      >
+                        Tu navegador no soporta la reproducción de video.
+                      </video>
+                    </div>
+                  ) : (
+                    <div className="aspect-[4/3] w-full overflow-hidden bg-[#F1E9DC]">
+                      {item.foto && !imgError ? (
+                        <img
+                          src={item.foto}
+                          alt={item.pieFoto || item.titulo}
+                          referrerPolicy="no-referrer"
+                          onError={() => setImgError(true)}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#F1E9DC] to-[#E6D9C5] p-4 text-center text-[#6C5B53]">
+                          <ImageOff className="h-6 w-6 opacity-60" aria-hidden="true" />
+                          <span className="font-display text-base italic">
+                            {item.pieFoto || 'Recuerdo de diciembre'}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
                   <figcaption className="font-display mt-3 text-center text-lg italic text-[#241916]">
                     {item.pieFoto || item.titulo}
                   </figcaption>

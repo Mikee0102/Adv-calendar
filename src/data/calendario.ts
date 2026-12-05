@@ -4,6 +4,7 @@ import imgBrindisAnoNuevo from '../assets/images/polaroid_brindis_ano_nuevo_1795
 import imgCafeInvierno from '../assets/images/polaroid_cafe_invierno_1795853097727.jpg';
 import imgLucesNavidad from '../assets/images/polaroid_luces_navidad_1795853097252.jpg';
 import imgNochebuenaMesa from '../assets/images/polaroid_nochebuena_mesa_1795853099404.jpg';
+import video5Dic from '../assets/images/video5dic - Trim.mp4';
 
 export const STORAGE_KEYS = {
   AUTH: 'adviento_auth_v1',
@@ -47,6 +48,7 @@ export interface DiaCalendario {
   etiquetaEspecial?: string;
   /** Contenido para 'mensaje' */
   foto?: string;
+  video?: string;
   pieFoto?: string;
   carta?: string;
   /** Contenido para 'cupon' */
@@ -128,14 +130,14 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
   },
   {
     dia: 5,
-    titulo: 'Un paseo bajo las luces',
-    subtitulo: 'Para recordar nuestra tarde favorita',
+    titulo: 'Ya un año',
+    subtitulo: 'Recordando los días donde conocí a uno de mis amigos favoritos ',
     interaccion: 'mensaje',
     categoriaEspecial: 'normal',
-    foto: imgLucesNavidad,
-    pieFoto: 'Caminando sin prisa cuando cae la tarde',
+    video: video5Dic,
+    pieFoto: 'After-hackathon xd',
     carta:
-      'Me encanta cómo se ilumina tu cara cuando ves las luces de diciembre por primera vez. No importa cuántas veces pasemos por la misma calle: si voy de tu mano, siempre se siente como una escena nueva.',
+      'Siempre has sido la primera persona en quien pienso al despertar. Compartir mis logros contigo, que me escuches y escucharte, ser parte de tus metas... eso es lo que más me gusta de nosotros. Como ese día que perdí mi primer hackathon y tú estabas ahí, o cuando estabas estresada con física de fibras. Quiero que sepas que, aunque haya un día malo, yo siempre voy a estar para ti. Tú sí eres mi prioridad. Y estos días no serán la excepción: te voy a apoyar con tal de que te encuentres bien, con tal de pasar más tiempo juntos, con tal de que nunca dudes de que aquí estoy. Te amo ❤️',
   },
   {
     dia: 6,
