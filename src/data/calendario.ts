@@ -142,15 +142,15 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
   {
     dia: 6,
     titulo: 'Vale por una tarde de plática y papas',
-    subtitulo: 'Tiempo sin prisa para seguir conociéndonos',
+    subtitulo: 'Tambien puede ser tarde de pelis :3',
     interaccion: 'cupon',
     categoriaEspecial: 'normal',
     codigoCupon: 'PAPAS-06',
     validezCupon: 'Válido cualquier tarde de diciembre',
     descripcionCupon:
-      'Una tarde solo para nosotros dos: preguntas profundas, historias random, risas y muchas papas para compartir mientras descubrimos cosas nuevas del otro.',
+      'Una tarde solo para nosotros dos, preguntas profundas, historias random, o tarde de pelis, creo que eso hacen las parejas xd.',
     mensajeWhatsapp:
-      '¡Hola amor! Canjeo mi cupón del Día 6: Una tarde juntos para saber más del otro mientras comemos papas 🍟❤️.',
+      '¡Hola amor! Canjeo mi cupón del Día 6: Tarde y papas 🍟❤️.',
   },
   {
     dia: 7,
