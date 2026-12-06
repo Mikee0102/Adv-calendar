@@ -161,7 +161,7 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
     cancionTitulo: 'Love is Blind',
     cancionArtista: 'Jung Kook',
     letraDestacada:
-      '"Espero sirva para alegrar el día 💜 .... Desde que llegaste, there is no going back y siempre terminamos hablando el mismo idioma. Y como dice ei conejito, el amor es ciego, y qué bueno que me tocó perderme contigo..... Te amo.（づ￣3￣）づ╭❤️～"',
+      '"Espero sirva para alegrar el día 💜 .... Desde que llegaste, there is no going back y siempre terminamos hablando el mismo idioma. Y como dice ei conejito, el amor es ciego, y qué bueno que me tocó perderme contigo.... Te amo.（づ￣3￣）づ╭❤️～"',
     enlaceMusica: 'https://www.youtube.com/watch?v=12s3TIigzeI&list=RD12s3TIigzeI&start_radio=1',
     plataformaMusica: 'YouTube',
   },
