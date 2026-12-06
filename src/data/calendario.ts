@@ -121,7 +121,7 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
   },
   {
     dia: 4,
-    titulo: 'Rasca y descubre',
+    titulo: 'Rasca y descubre.',
     subtitulo: 'Una pequeña sorpresa',
     interaccion: 'rasca_gana',
     categoriaEspecial: 'normal',
@@ -141,15 +141,16 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
   },
   {
     dia: 6,
-    titulo: 'Vale por un masaje relajante',
-    subtitulo: 'Treinta minutos solo para ti',
+    titulo: 'Vale por una tarde de plática y papas',
+    subtitulo: 'Tiempo sin prisa para seguir conociéndonos',
     interaccion: 'cupon',
     categoriaEspecial: 'normal',
-    codigoCupon: 'RELAX-06',
-    validezCupon: 'Válido después de cualquier día pesado',
+    codigoCupon: 'PAPAS-06',
+    validezCupon: 'Válido cualquier tarde de diciembre',
     descripcionCupon:
-      'Vela aromática, música suave y un masaje de hombros y espalda para quitarte todo el cansancio de la semana.',
-    mensajeWhatsapp: '¡Amor! Canjeo hoy mi cupón del Día 6: Masaje relajante.',
+      'Una tarde solo para nosotros dos: preguntas profundas, historias random, risas y muchas papas para compartir mientras descubrimos cosas nuevas del otro.',
+    mensajeWhatsapp:
+      '¡Hola amor! Canjeo mi cupón del Día 6: Una tarde juntos para saber más del otro mientras comemos papas 🍟❤️.',
   },
   {
     dia: 7,
