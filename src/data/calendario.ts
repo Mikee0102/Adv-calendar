@@ -150,7 +150,7 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
     descripcionCupon:
       'Una tarde solo para nosotros dos, preguntas profundas, historias random, o tarde de pelis, creo que eso hacen las parejas xd.',
     mensajeWhatsapp:
-      '¡Hola amor! Canjeo mi cupón del Día 6: Tarde y papas 🍟❤️.',
+      '¡Hola amor! Canjeo mi cupón del Día 6: Tarde y papas 🍟❤️',
   },
   {
     dia: 7,
