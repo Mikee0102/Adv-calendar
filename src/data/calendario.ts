@@ -154,15 +154,15 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
   },
   {
     dia: 7,
-    titulo: 'Banda sonora de lluvia',
-    subtitulo: 'Para escuchar abrazados',
+    titulo: 'Feliz día 7 💜',
+    subtitulo: 'Temazo reciente ',
     interaccion: 'musica',
     categoriaEspecial: 'normal',
-    cancionTitulo: 'Te Quiero Dijiste',
-    cancionArtista: 'Natalia Lafourcade',
+    cancionTitulo: 'Love is Blind',
+    cancionArtista: 'Jung Kook',
     letraDestacada:
-      '“Muñequita linda, de cabellos de oro, de dientes de perla, labios de rubí…”',
-    enlaceMusica: 'https://www.youtube.com/results?search_query=Natalia+Lafourcade+Te+Quiero+Dijiste',
+      '"Espero sirva para alegrar el día 💜 .... Desde que llegaste, there is no going back y siempre terminamos hablando el mismo idioma. Y como dice ei conejito, el amor es ciego, y qué bueno que me tocó perderme contigo..... Te amo.（づ￣3￣）づ╭❤️～"',
+    enlaceMusica: 'https://www.youtube.com/watch?v=12s3TIigzeI&list=RD12s3TIigzeI&start_radio=1',
     plataformaMusica: 'YouTube',
   },
   {
