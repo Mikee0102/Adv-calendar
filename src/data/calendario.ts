@@ -178,7 +178,7 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
   {
     dia: 9,
     titulo: 'Notita',
-    subtitulo: 'Notita breve de mitad de semana',
+    subtitulo: 'Notita breve de mitad de semana.',
     interaccion: 'mensaje',
     categoriaEspecial: 'normal',
     foto: imgCafeHilen,
