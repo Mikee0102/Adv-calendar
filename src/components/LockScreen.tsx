@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, Heart, KeyRound } from 'lucide-react';
+import { Eye, EyeOff, Heart, KeyRound, RefreshCw } from 'lucide-react';
 import { CONFIG_CALENDARIO } from '../data/calendario';
+import { refreshAndUpdateApp } from '../utils/appUpdate';
 import { CardCelestialSparkle, CelestialBackdrop } from './CelestialAccents';
 
 interface LockScreenProps {
-  onUnlock: (role: 'user' | 'admin') => void;
+  onUnlock: (role: 'user' | 'admin') => void | Promise<void>;
 }
 
 export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
@@ -12,24 +13,39 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
   const [showCode, setShowCode] = useState(false);
   const [error, setError] = useState('');
   const [shake, setShake] = useState(false);
+  const [isEntering, setIsEntering] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isEntering) return;
+
     const cleaned = code.trim();
     if (cleaned === CONFIG_CALENDARIO.claveSecreta) {
       setError('');
-      onUnlock('user');
+      setIsEntering(true);
+      await onUnlock('user');
+      setIsEntering(false);
       return;
     }
     if (cleaned === CONFIG_CALENDARIO.claveAdmin) {
       setError('');
-      onUnlock('admin');
+      setIsEntering(true);
+      await onUnlock('admin');
+      setIsEntering(false);
       return;
     }
 
     setError('Esa clave no coincide. Intenta con nuestra fecha especial.');
     setShake(true);
     window.setTimeout(() => setShake(false), 380);
+  };
+
+  const handleManualRefresh = async () => {
+    if (isRefreshing || isEntering) return;
+    setIsRefreshing(true);
+    await refreshAndUpdateApp();
+    setIsRefreshing(false);
   };
 
   return (
@@ -122,9 +138,30 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
 
           <button
             type="submit"
-            className="min-h-[48px] w-full rounded-2xl bg-[#7A1E2E] px-6 py-3 text-sm font-semibold text-[#FAF6F0] transition-colors hover:bg-[#5C1320] active:scale-[0.99]"
+            disabled={isEntering}
+            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#7A1E2E] px-6 py-3 text-sm font-semibold text-[#FAF6F0] transition-colors hover:bg-[#5C1320] active:scale-[0.99] disabled:opacity-80"
           >
-            Abrir nuestro calendario
+            {isEntering ? (
+              <>
+                <RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <span>Actualizando y entrando...</span>
+              </>
+            ) : (
+              <span>Abrir nuestro calendario</span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleManualRefresh}
+            disabled={isRefreshing || isEntering}
+            className="mx-auto flex min-h-[44px] items-center justify-center gap-2 px-4 text-xs font-medium text-[#6C5B53] transition-colors hover:text-[#7A1E2E] disabled:opacity-60"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin text-[#7A1E2E]' : ''}`}
+              aria-hidden="true"
+            />
+            <span>{isRefreshing ? 'Buscando actualización...' : 'Actualizar app manualmente'}</span>
           </button>
         </form>
       </section>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import confetti from 'canvas-confetti';
-import { CalendarDays, Eye, Heart, Lock, ShieldCheck, Sparkles } from 'lucide-react';
+import { CalendarDays, Eye, Heart, Lock, RefreshCw, ShieldCheck, Sparkles } from 'lucide-react';
 import {
   CONFIG_CALENDARIO,
   DIAS_CALENDARIO,
@@ -17,6 +17,7 @@ import { NotificationButton } from './components/NotificationButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { useLocalNotifications } from './hooks/useLocalNotifications';
+import { refreshAndUpdateApp } from './utils/appUpdate';
 import { getCalendarDateState, isDayUnlocked, isPreviewMode } from './utils/dateLogic';
 
 function loadNumberArray(key: string): number[] {
@@ -57,6 +58,7 @@ export default function App() {
   );
   const [selectedDay, setSelectedDay] = useState<DiaCalendario | null>(null);
   const [now, setNow] = useState<Date>(() => new Date());
+  const [isRefreshingApp, setIsRefreshingApp] = useState(false);
 
   const previewMode = useMemo(() => isPreviewMode(), []);
   const fullUnlockMode = previewMode || isAdminMode;
@@ -86,7 +88,7 @@ export default function App() {
     return () => window.clearInterval(id);
   }, []);
 
-  const handleUnlockAuth = (role: 'user' | 'admin') => {
+  const handleUnlockAuth = async (role: 'user' | 'admin') => {
     const admin = role === 'admin';
     try {
       window.localStorage.setItem(STORAGE_KEYS.AUTH, 'true');
@@ -98,8 +100,16 @@ export default function App() {
     } catch {
       // Ignorar si almacenamiento está bloqueado
     }
+    await refreshAndUpdateApp();
     setIsAdminMode(admin);
     setIsAuthenticated(true);
+  };
+
+  const handleManualRefresh = async () => {
+    if (isRefreshingApp) return;
+    setIsRefreshingApp(true);
+    await refreshAndUpdateApp();
+    setIsRefreshingApp(false);
   };
 
   const handleExitAdminMode = () => {
@@ -202,6 +212,19 @@ export default function App() {
               onRequestPermission={requestNotifPermission}
             />
             <PWAInstallButton />
+            <button
+              type="button"
+              onClick={handleManualRefresh}
+              disabled={isRefreshingApp}
+              aria-label="Actualizar aplicación"
+              title="Actualizar aplicación"
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#6C5B53] transition-colors hover:bg-[#F1E9DC] hover:text-[#7A1E2E] disabled:opacity-60"
+            >
+              <RefreshCw
+                className={`h-4 w-4 ${isRefreshingApp ? 'animate-spin text-[#7A1E2E]' : ''}`}
+                aria-hidden="true"
+              />
+            </button>
             <button
               type="button"
               onClick={handleLogout}

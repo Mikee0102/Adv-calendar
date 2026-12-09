@@ -1,4 +1,5 @@
 import img1 from '../assets/images/Img1.jpg';
+import imgCafeHilen from '../assets/images/cafehilen.jpeg';
 import imgArbolRegalos from '../assets/images/polaroid_arbol_regalos_1795853099304.jpg';
 import imgBrindisAnoNuevo from '../assets/images/polaroid_brindis_ano_nuevo_1795853098887.jpg';
 import imgCafeInvierno from '../assets/images/polaroid_cafe_invierno_1795853097727.jpg';
@@ -176,14 +177,14 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
   },
   {
     dia: 9,
-    titulo: 'Lo que más admiro de ti',
-    subtitulo: 'Una nota breve de mitad de semana',
+    titulo: 'Notita',
+    subtitulo: 'Notita breve de mitad de semana',
     interaccion: 'mensaje',
     categoriaEspecial: 'normal',
-    foto: imgCafeInvierno,
-    pieFoto: 'Tus pequeños gestos que lo cambian todo',
+    foto: imgCafeHilen,
+    pieFoto: 'Te amo mi vida',
     carta:
-      'A veces no te lo digo suficiente, pero admiro profundamente tu ternura, tu paciencia y la forma en la que haces sentir en casa a quienes te rodean. Gracias por ser mi lugar seguro.',
+      'A veces no te lo digo a cada rato, pero admiro profundamente tu paciencia y la forma en la que haces me haces sentir, la tranquilidad que me dá estar contigo ahora, creo que día con día me enamoro más de tí y... a pesar de que no te digo cosas así... pero si quisiera xd, trato de demostrar lo mucho que te amo con acciones en las que pueda por lo menos sacarte una sonrrisa. Te escucho y trato de corregir los errores que siempre cometo, pero te prometo que día con día trato de mejorar eso. Gracias por ayudarme a ser por lo menos un poquititito o mucha mejor persona que antes. Te amo. Gracias por ser mi lugar seguro ❤️.',
   },
   {
     dia: 10,
