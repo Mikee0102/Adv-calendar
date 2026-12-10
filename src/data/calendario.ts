@@ -10,6 +10,7 @@ import video5Dic from '../assets/images/video5dic - Trim.mp4';
 export const STORAGE_KEYS = {
   AUTH: 'adviento_auth_v1',
   ADMIN_AUTH: 'adviento_admin_v1',
+  LAST_ACTIVITY: 'adviento_last_active_v1',
   OPENED: 'adviento_opened_v1',
   REDEEMED: 'adviento_redeemed_v1',
   NOTIFIED_DAY: 'adviento_notified_day_v1',
@@ -195,8 +196,8 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
     codigoCupon: 'LIBROS-10',
     validezCupon: 'Válido cualquier tarde libre',
     descripcionCupon:
-      'Vamos a recorrer estantes sin prisa, elegimos un libro o revista y nos quedamos tomando algo calientito.',
-    mensajeWhatsapp: '¡Cupón del Día 10 canjeado! Vamos por nuestro café y libros.',
+      'Vamos a recorrer estantes sin prisa, elegimos un libro o revista y nos quedamos tomando algo calientito. Se aceptan ideas pero quiero hacerlo contigo.',
+    mensajeWhatsapp: '¡Cupón del Día 10 canjeado! Vamos por nuestro cafecito.',
   },
   {
     dia: 11,

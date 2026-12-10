@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { CalendarDays, Eye, Heart, Lock, RefreshCw, ShieldCheck, Sparkles } from 'lucide-react';
 import {
@@ -34,15 +34,39 @@ function loadNumberArray(key: string): number[] {
   }
 }
 
-export default function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    try {
-      return window.localStorage.getItem(STORAGE_KEYS.AUTH) === 'true';
-    } catch {
+const SESSION_TIMEOUT_MS = 2 * 60 * 1000; // 2 minutos tras interacción
+
+function isSessionValid(): boolean {
+  try {
+    if (window.localStorage.getItem(STORAGE_KEYS.AUTH) !== 'true') {
       return false;
     }
+    const lastRaw = window.localStorage.getItem(STORAGE_KEYS.LAST_ACTIVITY);
+    if (!lastRaw) return false;
+    const lastActive = Number(lastRaw);
+    if (!Number.isFinite(lastActive)) return false;
+    return Date.now() - lastActive < SESSION_TIMEOUT_MS;
+  } catch {
+    return false;
+  }
+}
+
+export default function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    const valid = isSessionValid();
+    if (!valid) {
+      try {
+        window.localStorage.removeItem(STORAGE_KEYS.AUTH);
+        window.localStorage.removeItem(STORAGE_KEYS.ADMIN_AUTH);
+        window.localStorage.removeItem(STORAGE_KEYS.LAST_ACTIVITY);
+      } catch {
+        // Ignorar
+      }
+    }
+    return valid;
   });
   const [isAdminMode, setIsAdminMode] = useState<boolean>(() => {
+    if (!isSessionValid()) return false;
     try {
       return window.localStorage.getItem(STORAGE_KEYS.ADMIN_AUTH) === 'true';
     } catch {
@@ -88,10 +112,78 @@ export default function App() {
     return () => window.clearInterval(id);
   }, []);
 
+  const lastActivityWriteRef = useRef<number>(0);
+
+  const recordActivity = useCallback((force = false) => {
+    const currentTs = Date.now();
+    if (!force && currentTs - lastActivityWriteRef.current < 4000) return;
+    lastActivityWriteRef.current = currentTs;
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.LAST_ACTIVITY, String(currentTs));
+    } catch {
+      // Ignorar
+    }
+  }, []);
+
+  const handleLogout = useCallback(() => {
+    try {
+      window.localStorage.removeItem(STORAGE_KEYS.AUTH);
+      window.localStorage.removeItem(STORAGE_KEYS.ADMIN_AUTH);
+      window.localStorage.removeItem(STORAGE_KEYS.LAST_ACTIVITY);
+    } catch {
+      // Ignorar
+    }
+    setIsAdminMode(false);
+    setIsAuthenticated(false);
+    setSelectedDay(null);
+  }, []);
+
+  // Cierra la sesión automáticamente tras 2 minutos de inactividad o al regresar tras ese tiempo
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    recordActivity(true);
+
+    const onUserInteraction = () => recordActivity(false);
+    const events: Array<keyof WindowEventMap> = [
+      'pointerdown',
+      'touchstart',
+      'keydown',
+      'scroll',
+      'click',
+    ];
+
+    events.forEach((evt) => window.addEventListener(evt, onUserInteraction, { passive: true }));
+
+    const checkExpiration = () => {
+      if (!isSessionValid()) {
+        handleLogout();
+      }
+    };
+
+    const intervalId = window.setInterval(checkExpiration, 5000);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        checkExpiration();
+      }
+    };
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('focus', checkExpiration);
+
+    return () => {
+      events.forEach((evt) => window.removeEventListener(evt, onUserInteraction));
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('focus', checkExpiration);
+    };
+  }, [isAuthenticated, recordActivity, handleLogout]);
+
   const handleUnlockAuth = async (role: 'user' | 'admin') => {
     const admin = role === 'admin';
     try {
       window.localStorage.setItem(STORAGE_KEYS.AUTH, 'true');
+      window.localStorage.setItem(STORAGE_KEYS.LAST_ACTIVITY, String(Date.now()));
       if (admin) {
         window.localStorage.setItem(STORAGE_KEYS.ADMIN_AUTH, 'true');
       } else {
@@ -107,6 +199,7 @@ export default function App() {
 
   const handleManualRefresh = async () => {
     if (isRefreshingApp) return;
+    recordActivity(true);
     setIsRefreshingApp(true);
     await refreshAndUpdateApp();
     setIsRefreshingApp(false);
@@ -119,18 +212,6 @@ export default function App() {
       // Ignorar
     }
     setIsAdminMode(false);
-  };
-
-  const handleLogout = () => {
-    try {
-      window.localStorage.removeItem(STORAGE_KEYS.AUTH);
-      window.localStorage.removeItem(STORAGE_KEYS.ADMIN_AUTH);
-    } catch {
-      // Ignorar
-    }
-    setIsAdminMode(false);
-    setIsAuthenticated(false);
-    setSelectedDay(null);
   };
 
   const handleSelectDay = (item: DiaCalendario) => {

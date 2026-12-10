@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, Heart, KeyRound, RefreshCw } from 'lucide-react';
 import { CONFIG_CALENDARIO } from '../data/calendario';
-import { refreshAndUpdateApp } from '../utils/appUpdate';
 import { CardCelestialSparkle, CelestialBackdrop } from './CelestialAccents';
 
 interface LockScreenProps {
@@ -14,7 +13,6 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
   const [error, setError] = useState('');
   const [shake, setShake] = useState(false);
   const [isEntering, setIsEntering] = useState(false);
-  const [isRefreshing, setIsRefreshing] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,13 +37,6 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
     setError('Esa clave no coincide. Intenta con nuestra fecha especial.');
     setShake(true);
     window.setTimeout(() => setShake(false), 380);
-  };
-
-  const handleManualRefresh = async () => {
-    if (isRefreshing || isEntering) return;
-    setIsRefreshing(true);
-    await refreshAndUpdateApp();
-    setIsRefreshing(false);
   };
 
   return (
@@ -149,19 +140,6 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
             ) : (
               <span>Abrir nuestro calendario</span>
             )}
-          </button>
-
-          <button
-            type="button"
-            onClick={handleManualRefresh}
-            disabled={isRefreshing || isEntering}
-            className="mx-auto flex min-h-[44px] items-center justify-center gap-2 px-4 text-xs font-medium text-[#6C5B53] transition-colors hover:text-[#7A1E2E] disabled:opacity-60"
-          >
-            <RefreshCw
-              className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin text-[#7A1E2E]' : ''}`}
-              aria-hidden="true"
-            />
-            <span>{isRefreshing ? 'Buscando actualización...' : 'Actualizar app manualmente'}</span>
           </button>
         </form>
       </section>
