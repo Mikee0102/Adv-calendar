@@ -9,35 +9,53 @@ import {
   ImageOff,
   MessageCircle,
   Music,
+  Pencil,
+  Save,
   Ticket,
   X,
 } from 'lucide-react';
-import { CONFIG_CALENDARIO, DiaCalendario } from '../data/calendario';
+import { CONFIG_CALENDARIO, DiaCalendario, NotaDia } from '../data/calendario';
 import { CardCelestialSparkle } from './CelestialAccents';
 import { ScratchCardView } from './interactions/ScratchCardView';
+
+const REACTION_EMOJIS = ['💜', '🥺', '😍', '😂', '🔥', '🎟️'] as const;
 
 interface DayModalProps {
   item: DiaCalendario | null;
   isRedeemed: boolean;
+  reaction?: string;
+  savedNote?: NotaDia;
   onRedeemCoupon: (dia: number) => void;
+  onSelectReaction: (dia: number, emoji: string) => void;
+  onSaveNote: (dia: number, texto: string) => void;
   onClose: () => void;
 }
 
 export const DayModal: React.FC<DayModalProps> = ({
   item,
   isRedeemed,
+  reaction,
+  savedNote,
   onRedeemCoupon,
+  onSelectReaction,
+  onSaveNote,
   onClose,
 }) => {
   const [imgError, setImgError] = useState(false);
   const [videoError, setVideoError] = useState(false);
   const [showExtraClue, setShowExtraClue] = useState(false);
+  const [noteDraft, setNoteDraft] = useState('');
+  const [isEditingNote, setIsEditingNote] = useState(false);
+  const [noteSavedToast, setNoteSavedToast] = useState(false);
 
   useEffect(() => {
     setImgError(false);
     setVideoError(false);
     setShowExtraClue(false);
-  }, [item?.dia]);
+    setNoteDraft(savedNote?.texto ?? '');
+    setIsEditingNote(!savedNote?.texto);
+    setNoteSavedToast(false);
+  }, [item?.dia, savedNote?.texto]);
 
   useEffect(() => {
     if (!item) return;
@@ -65,6 +83,25 @@ export const DayModal: React.FC<DayModalProps> = ({
     const text =
       item.mensajeWhatsapp ||
       `¡Hola amor! Acabo de canjear el cupón del Día ${item.dia}: ${item.titulo}.`;
+    const phone = CONFIG_CALENDARIO.whatsappNumero.replace(/\D/g, '');
+    return phone
+      ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
+      : `https://wa.me/?text=${encodeURIComponent(text)}`;
+  };
+
+  const handleSaveDiaryNote = () => {
+    const trimmed = noteDraft.trim();
+    if (!trimmed) return;
+    onSaveNote(item.dia, trimmed);
+    setIsEditingNote(false);
+    setNoteSavedToast(true);
+    window.setTimeout(() => setNoteSavedToast(false), 2200);
+  };
+
+  const buildReactionWhatsAppHref = () => {
+    const currentNote = (isEditingNote ? noteDraft.trim() : savedNote?.texto || noteDraft.trim()) || 'Sin nota';
+    const currentReaction = reaction || 'Sin reacción';
+    const text = `Día ${item.dia} del calendario ✨ | Mi reacción: ${currentReaction} | Nota: ${currentNote}`;
     const phone = CONFIG_CALENDARIO.whatsappNumero.replace(/\D/g, '');
     return phone
       ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
@@ -352,6 +389,116 @@ export const DayModal: React.FC<DayModalProps> = ({
                 </div>
               </div>
             )}
+          </div>
+
+          {/* 2. REACCIONES RÁPIDAS Y 3. BITÁCORA PERSONAL */}
+          <div className="mt-7 space-y-5 border-t border-[#C69C4A]/25 pt-6">
+            {/* Reacciones rápidas */}
+            <div>
+              <h3 className="text-xs font-semibold tracking-wide text-[#1E4332] uppercase">
+                Mi reacción del día
+              </h3>
+              <div className="mt-3 grid grid-cols-6 gap-2">
+                {REACTION_EMOJIS.map((emoji) => {
+                  const selected = reaction === emoji;
+                  return (
+                    <button
+                      key={emoji}
+                      type="button"
+                      onClick={() => onSelectReaction(item.dia, emoji)}
+                      aria-pressed={selected}
+                      aria-label={`Reaccionar con ${emoji}`}
+                      className={`flex min-h-[46px] items-center justify-center rounded-2xl border text-xl transition-all duration-150 active:scale-95 ${
+                        selected
+                          ? 'scale-105 border-[#7A1E2E] bg-[#7A1E2E]/10 shadow-xs ring-2 ring-[#7A1E2E]/25'
+                          : 'border-[#C69C4A]/35 bg-[#FFFEFA] hover:border-[#C69C4A] hover:bg-[#FAF3E6]'
+                      }`}
+                    >
+                      <span>{emoji}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Bitácora / Nota adhesiva */}
+            <div className="rounded-2xl border border-[#C69C4A]/45 bg-[#FFFDF4] p-4 shadow-xs">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-display text-xl font-semibold text-[#7A1E2E]">
+                  Mi nota de hoy
+                </h3>
+                {savedNote && !isEditingNote && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNoteDraft(savedNote.texto);
+                      setIsEditingNote(true);
+                    }}
+                    className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-[#7A1E2E] hover:bg-[#7A1E2E]/10"
+                  >
+                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Editar</span>
+                  </button>
+                )}
+              </div>
+
+              {savedNote && !isEditingNote ? (
+                <div className="mt-2.5 space-y-2">
+                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#241916]">
+                    {savedNote.texto}
+                  </p>
+                  <p className="text-[11px] font-medium text-[#6C5B53]">
+                    Guardado el {savedNote.fecha}
+                  </p>
+                </div>
+              ) : (
+                <div className="mt-2.5">
+                  <textarea
+                    rows={3}
+                    value={noteDraft}
+                    onChange={(e) => setNoteDraft(e.target.value)}
+                    placeholder="Escribe aquí lo que sentiste o pensaste hoy..."
+                    className="w-full resize-none rounded-xl border border-[#C69C4A]/40 bg-[#FAF6F0] p-3 text-sm leading-relaxed text-[#241916] placeholder:text-[#6C5B53]/65 focus:border-[#7A1E2E] focus:outline-none focus:ring-2 focus:ring-[#7A1E2E]/15"
+                  />
+                </div>
+              )}
+
+              {noteSavedToast && (
+                <p role="status" className="mt-2 text-xs font-medium text-[#1E4332]">
+                  Nota guardada en tu diario local.
+                </p>
+              )}
+
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                {(isEditingNote || !savedNote) && (
+                  <button
+                    type="button"
+                    onClick={handleSaveDiaryNote}
+                    disabled={!noteDraft.trim()}
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#7A1E2E] px-4 py-2 text-xs font-semibold text-[#FAF6F0] transition-colors hover:bg-[#5C1320] disabled:opacity-50"
+                  >
+                    <Save className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Guardar nota</span>
+                  </button>
+                )}
+
+                <a
+                  href={buildReactionWhatsAppHref()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => {
+                    if (isEditingNote && noteDraft.trim()) {
+                      onSaveNote(item.dia, noteDraft.trim());
+                      setIsEditingNote(false);
+                    }
+                  }}
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#1E4332]/35 bg-[#1E4332] px-4 py-2 text-xs font-semibold text-[#FAF6F0] transition-colors hover:bg-[#153124] active:scale-[0.98]"
+                >
+                  <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Enviarte mi reacción por WhatsApp 💌</span>
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </div>

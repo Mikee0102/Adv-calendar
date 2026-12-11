@@ -19,6 +19,7 @@ interface CalendarCardProps {
   isOpened: boolean;
   isRedeemed: boolean;
   isToday: boolean;
+  reaction?: string;
   onSelect: (item: DiaCalendario) => void;
 }
 
@@ -77,6 +78,7 @@ export const CalendarCard: React.FC<CalendarCardProps> = ({
   isOpened,
   isRedeemed,
   isToday,
+  reaction,
   onSelect,
 }) => {
   const spanClass = getGridSpanClass(item);
@@ -185,34 +187,46 @@ export const CalendarCard: React.FC<CalendarCardProps> = ({
           </span>
         </div>
 
-        {/* Ícono de estado / tipo */}
-        <div
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
-            !unlocked
-              ? 'bg-[#E8DFD1] text-[#6C5B53]'
-              : isDarkEventCard
-                ? 'bg-[#FAF6F0]/15 text-[#D9B462]'
-                : isMesversario
-                  ? 'bg-[#C69C4A]/20 text-[#7A1E2E]'
-                  : isRegalo
-                    ? 'bg-[#7A1E2E]/10 text-[#7A1E2E]'
-                    : isOpened
-                      ? 'bg-[#1E4332]/12 text-[#1E4332]'
-                      : 'bg-[#7A1E2E]/8 text-[#7A1E2E]'
-          }`}
-        >
-          {!unlocked ? (
-            <Lock className="h-4 w-4" aria-hidden="true" />
-          ) : isMesversario ? (
-            <Heart className="h-4 w-4 fill-[#7A1E2E]" aria-hidden="true" />
-          ) : isRegalo ? (
-            <Gift className="h-4 w-4" aria-hidden="true" />
-          ) : (
-            <InteractionIcon
-              interaccion={item.interaccion}
-              hasVideo={Boolean(item.video)}
-              className="h-4 w-4"
-            />
+        {/* Ícono de estado / tipo + insignia de reacción en esquina superior derecha */}
+        <div className="relative shrink-0">
+          <div
+            className={`flex h-9 w-9 items-center justify-center rounded-full ${
+              !unlocked
+                ? 'bg-[#E8DFD1] text-[#6C5B53]'
+                : isDarkEventCard
+                  ? 'bg-[#FAF6F0]/15 text-[#D9B462]'
+                  : isMesversario
+                    ? 'bg-[#C69C4A]/20 text-[#7A1E2E]'
+                    : isRegalo
+                      ? 'bg-[#7A1E2E]/10 text-[#7A1E2E]'
+                      : isOpened
+                        ? 'bg-[#1E4332]/12 text-[#1E4332]'
+                        : 'bg-[#7A1E2E]/8 text-[#7A1E2E]'
+            }`}
+          >
+            {!unlocked ? (
+              <Lock className="h-4 w-4" aria-hidden="true" />
+            ) : isMesversario ? (
+              <Heart className="h-4 w-4 fill-[#7A1E2E]" aria-hidden="true" />
+            ) : isRegalo ? (
+              <Gift className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <InteractionIcon
+                interaccion={item.interaccion}
+                hasVideo={Boolean(item.video)}
+                className="h-4 w-4"
+              />
+            )}
+          </div>
+
+          {unlocked && reaction && (
+            <span
+              title={`Tu reacción: ${reaction}`}
+              aria-label={`Reacción guardada: ${reaction}`}
+              className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full border border-[#C69C4A]/65 bg-[#FFFEFA] text-xs shadow-xs"
+            >
+              {reaction}
+            </span>
           )}
         </div>
       </div>

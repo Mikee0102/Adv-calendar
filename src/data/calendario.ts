@@ -13,9 +13,17 @@ export const STORAGE_KEYS = {
   LAST_ACTIVITY: 'adviento_last_active_v1',
   OPENED: 'adviento_opened_v1',
   REDEEMED: 'adviento_redeemed_v1',
+  REDEEMED_DATES: 'adviento_redeemed_dates_v1',
+  REACTIONS: 'adviento_reactions_v1',
+  NOTES: 'adviento_notes_v1',
   NOTIFIED_DAY: 'adviento_notified_day_v1',
   PUSH_SENT_DAY: 'adviento_push_sent_day_v1',
 } as const;
+
+export interface NotaDia {
+  texto: string;
+  fecha: string;
+}
 
 export type TipoInteraccion =
   | 'mensaje'
@@ -224,24 +232,24 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
     pistaExtra: 'Pista extra: Está envuelto con algún empaque y posiblemente algún moño.',
   },
   {
-    dia: 13,
-    titulo: 'Pista secreta: Para tus mañanas',
+   dia: 13,
+    titulo: 'Rasca y gana algo que te quité el otro día',
+    subtitulo: 'No lo borré solo cambió de día',
+    interaccion: 'rasca_gana',
+    categoriaEspecial: 'normal',
+    premioRasca: 'Masaje para el desestrés despues de este cuatri',
+    detalleRasca: 'Recuerda canjearlo cuando gustes, al igual que todos tus otros regalos.',
+  },
+  {
+    dia: 14,
+    titulo: 'Pista secreta: Mis manos las envuelven, pero con esté frío no es suficiente',
     subtitulo: 'Segundo tesoro escondido',
     interaccion: 'regalo_fisico',
     categoriaEspecial: 'regalo',
     etiquetaEspecial: 'Regalo misterioso',
     pistaUbicacion:
-      'Abre el cajón donde guardamos las tazas especiales o la alacena del té. Hay un detalle calientito pensado para nuestras mañanas de diciembre.',
-    pistaExtra: 'Pista extra: Si ves un sobre pequeño con tu nombre, estás justo en el lugar.',
-  },
-  {
-    dia: 14,
-    titulo: 'Rasca y gana una escapada',
-    subtitulo: 'Descubre el plan de este fin',
-    interaccion: 'rasca_gana',
-    categoriaEspecial: 'normal',
-    premioRasca: 'Paseo al atardecer con chocolate caliente',
-    detalleRasca: 'Llevaremos los suéteres nuevos y nos tomaremos nuestra foto oficial de diciembre.',
+      'Abre el cajoncito del carro, si no está el regalo ahí, seguramente está debajo de mi almohada.',
+    pistaExtra: 'Pista extra: Si ves un sobre pequeño con tu nombre, estás justo en el lugar.', 
   },
   {
     dia: 15,

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
-import { CalendarDays, Eye, Heart, Lock, RefreshCw, ShieldCheck, Sparkles } from 'lucide-react';
+import { CalendarDays, Eye, Heart, Lock, RefreshCw, ShieldCheck, Sparkles, Ticket } from 'lucide-react';
 import {
   CONFIG_CALENDARIO,
   DIAS_CALENDARIO,
   DiaCalendario,
+  NotaDia,
   STORAGE_KEYS,
 } from './data/calendario';
 import { CalendarCard } from './components/CalendarCard';
@@ -16,6 +17,7 @@ import { MidnightGiftNotice } from './components/MidnightGiftNotice';
 import { NotificationButton } from './components/NotificationButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
+import { WalletDrawer } from './components/WalletDrawer';
 import { useLocalNotifications } from './hooks/useLocalNotifications';
 import { refreshAndUpdateApp } from './utils/appUpdate';
 import { getCalendarDateState, isDayUnlocked, isPreviewMode } from './utils/dateLogic';
@@ -32,6 +34,29 @@ function loadNumberArray(key: string): number[] {
   } catch {
     return [];
   }
+}
+
+function loadRecord<T>(key: string): Record<number, T> {
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      return parsed as Record<number, T>;
+    }
+    return {};
+  } catch {
+    return {};
+  }
+}
+
+function formatLocalDate(date: Date = new Date()): string {
+  return date.toLocaleDateString('es-MX', {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 }
 
 const SESSION_TIMEOUT_MS = 2 * 60 * 1000; // 2 minutos tras interacción
@@ -80,7 +105,17 @@ export default function App() {
   const [redeemedCoupons, setRedeemedCoupons] = useState<number[]>(() =>
     loadNumberArray(STORAGE_KEYS.REDEEMED)
   );
+  const [redeemedDates, setRedeemedDates] = useState<Record<number, string>>(() =>
+    loadRecord<string>(STORAGE_KEYS.REDEEMED_DATES)
+  );
+  const [reactions, setReactions] = useState<Record<number, string>>(() =>
+    loadRecord<string>(STORAGE_KEYS.REACTIONS)
+  );
+  const [notes, setNotes] = useState<Record<number, NotaDia>>(() =>
+    loadRecord<NotaDia>(STORAGE_KEYS.NOTES)
+  );
   const [selectedDay, setSelectedDay] = useState<DiaCalendario | null>(null);
+  const [isWalletOpen, setIsWalletOpen] = useState(false);
   const [now, setNow] = useState<Date>(() => new Date());
   const [isRefreshingApp, setIsRefreshingApp] = useState(false);
 
@@ -247,9 +282,53 @@ export default function App() {
   const handleRedeemCoupon = (dia: number) => {
     if (redeemedCoupons.includes(dia)) return;
     const nextRedeemed = [...redeemedCoupons, dia];
+    const nextDates = { ...redeemedDates, [dia]: formatLocalDate() };
     setRedeemedCoupons(nextRedeemed);
+    setRedeemedDates(nextDates);
     try {
       window.localStorage.setItem(STORAGE_KEYS.REDEEMED, JSON.stringify(nextRedeemed));
+      window.localStorage.setItem(STORAGE_KEYS.REDEEMED_DATES, JSON.stringify(nextDates));
+    } catch {
+      // Ignorar
+    }
+  };
+
+  const handleRedeemFromWallet = (dia: number) => {
+    handleRedeemCoupon(dia);
+    confetti({
+      particleCount: 55,
+      spread: 65,
+      origin: { y: 0.65 },
+      colors: ['#7A1E2E', '#C69C4A', '#1E4332', '#FAF6F0'],
+    });
+  };
+
+  const handleSelectReaction = (dia: number, emoji: string) => {
+    const nextReactions = { ...reactions };
+    if (nextReactions[dia] === emoji) {
+      delete nextReactions[dia];
+    } else {
+      nextReactions[dia] = emoji;
+    }
+    setReactions(nextReactions);
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.REACTIONS, JSON.stringify(nextReactions));
+    } catch {
+      // Ignorar
+    }
+  };
+
+  const handleSaveNote = (dia: number, texto: string) => {
+    const nextNotes: Record<number, NotaDia> = {
+      ...notes,
+      [dia]: {
+        texto,
+        fecha: formatLocalDate(),
+      },
+    };
+    setNotes(nextNotes);
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(nextNotes));
     } catch {
       // Ignorar
     }
@@ -266,6 +345,18 @@ export default function App() {
 
   const unlockedCount = DIAS_CALENDARIO.filter((d) =>
     isDayUnlocked(d.dia, now, fullUnlockMode)
+  ).length;
+
+  const earnedWalletItems = DIAS_CALENDARIO.filter(
+    (d) =>
+      openedDays.includes(d.dia) &&
+      (d.interaccion === 'cupon' ||
+        d.interaccion === 'rasca_gana' ||
+        d.interaccion === 'regalo_fisico')
+  );
+
+  const availableWalletCount = earnedWalletItems.filter(
+    (d) => !redeemedCoupons.includes(d.dia)
   ).length;
 
   const midnightNoticeItem =
@@ -428,6 +519,7 @@ export default function App() {
                   isOpened={isOpened}
                   isRedeemed={isRedeemed}
                   isToday={isToday}
+                  reaction={reactions[item.dia]}
                   onSelect={handleSelectDay}
                 />
               );
@@ -436,14 +528,49 @@ export default function App() {
         </section>
       </main>
 
-      <footer className="relative z-10 border-t border-[#C69C4A]/20 px-4 py-6 text-center text-xs text-[#6C5B53]">
+      <footer className="relative z-10 border-t border-[#C69C4A]/20 px-4 py-6 pb-20 text-center text-xs text-[#6C5B53] sm:pb-8">
         Hecho con amor para nuestro diciembre
       </footer>
+
+      {/* Botón flotante discreto para la Billetera / Historial de Premios */}
+      {!selectedDay && !isWalletOpen && (
+        <button
+          type="button"
+          onClick={() => setIsWalletOpen(true)}
+          aria-label={`Abrir Mis Vales: ${earnedWalletItems.length} premios ganados`}
+          className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 z-30 inline-flex min-h-[46px] items-center gap-2 rounded-full border border-[#C69C4A]/70 bg-[#FFFEFA]/95 px-4 py-2 text-xs font-semibold text-[#7A1E2E] shadow-lg backdrop-blur-md transition-transform hover:bg-[#FAF3E6] active:scale-[0.97]"
+        >
+          <Ticket className="h-4 w-4 text-[#C69C4A]" aria-hidden="true" />
+          <span>Mis Vales 🎟️</span>
+          <span className="rounded-full bg-[#7A1E2E] px-2 py-0.5 text-[11px] font-bold text-[#FAF6F0] tabular-nums">
+            {earnedWalletItems.length}
+          </span>
+          {availableWalletCount > 0 && (
+            <span className="hidden text-[11px] font-medium text-[#1E4332] sm:inline tabular-nums">
+              · {availableWalletCount} por usar
+            </span>
+          )}
+        </button>
+      )}
+
+      <WalletDrawer
+        isOpen={isWalletOpen}
+        items={earnedWalletItems}
+        redeemedCoupons={redeemedCoupons}
+        redeemedDates={redeemedDates}
+        onRedeem={handleRedeemFromWallet}
+        onOpenDay={(item) => handleSelectDay(item)}
+        onClose={() => setIsWalletOpen(false)}
+      />
 
       <DayModal
         item={selectedDay}
         isRedeemed={selectedDay ? redeemedCoupons.includes(selectedDay.dia) : false}
+        reaction={selectedDay ? reactions[selectedDay.dia] : undefined}
+        savedNote={selectedDay ? notes[selectedDay.dia] : undefined}
         onRedeemCoupon={handleRedeemCoupon}
+        onSelectReaction={handleSelectReaction}
+        onSaveNote={handleSaveNote}
         onClose={() => setSelectedDay(null)}
       />
 
