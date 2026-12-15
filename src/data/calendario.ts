@@ -1,6 +1,6 @@
 import img1 from '../assets/images/Img1.jpg';
 import imgCafeHilen from '../assets/images/cafehilen.jpeg';
-import imgArbolRegalos from '../assets/images/polaroid_arbol_regalos_1795853099304.jpg';
+import imgDia15 from '../assets/images/dia15.jpg';
 import imgBrindisAnoNuevo from '../assets/images/polaroid_brindis_ano_nuevo_1795853098887.jpg';
 import imgCafeInvierno from '../assets/images/polaroid_cafe_invierno_1795853097727.jpg';
 import imgLucesNavidad from '../assets/images/polaroid_luces_navidad_1795853097252.jpg';
@@ -254,13 +254,13 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
   {
     dia: 15,
     titulo: 'Mitad de mes contigo',
-    subtitulo: 'Quince días para cerrar el año',
+    subtitulo: 'y quince días para cerrar el año',
     interaccion: 'mensaje',
     categoriaEspecial: 'normal',
-    foto: imgArbolRegalos,
-    pieFoto: '15 de diciembre · La casa huele a pino y canela',
+    foto: imgDia15,
+    pieFoto: '15 de diciembre · Yo quiero unos esquites como los de hace un año ＞︿＜ ',
     carta:
-      'Ya llegamos a la mitad del calendario. Me emociona pensar que lo mejor de este mes todavía viene en camino y que cada año nuevo contigo se vuelve una historia aún más bonita.',
+      'Mi vida presiosa, ya llegamos a la mitad del calendario!!! . Me emociona pensar que lo mejor de este mes todavía viene en camino y que este próximo año nuevo contigo se volverá una historia aún más bonita. Se lo mucho que te has esforzado y obvio que te mereces todo el reconocimiento a tu esfuerzo, me siento agradecido de tener a la novia más chambeadora del mundo. Recuerda ir canjeando cupones :( para que no se me junten las prisas xd, para eso son ya solo es canjear y ya, Muchas sorpresas ya te están esperando. Así que dimelo antes de que termine el año ok?... Te amo. )',
   },
   {
     dia: 16,
@@ -416,7 +416,7 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
     subtitulo: 'A tres días de despedir diciembre',
     interaccion: 'mensaje',
     categoriaEspecial: 'normal',
-    foto: imgArbolRegalos,
+    foto: imgLucesNavidad,
     pieFoto: 'Últimos días con las luces encendidas',
     carta:
       'Miro atrás estos meses y me doy cuenta de cuánto crecimos juntos. Incluso en los días difíciles supimos encontrarnos la mano. Me siento muy afortunado de empezar otro ciclo contigo.',
