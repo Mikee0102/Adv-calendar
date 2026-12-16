@@ -264,14 +264,14 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
   },
   {
     dia: 16,
-    titulo: 'Vale por cena hecha por mí',
-    subtitulo: 'Menú de tres tiempos en casa',
+    titulo: 'Vale por comida hecha por mí',
+    subtitulo: 'Menú de hasta 2 tiempos en casa',
     interaccion: 'cupon',
     categoriaEspecial: 'normal',
     codigoCupon: 'CHEF-16',
     validezCupon: 'Válido previa reservación con un abrazo',
     descripcionCupon:
-      'Tú te sientas con una copa en la mano mientras yo preparo tu platillo favorito de principio a fin y lavo todos los platos.',
+      'Tú te sientas con una copa en la mano, me pasas los trastes que ocupe y yo preparo tu platillo favorito de principio a fin y lavo la mitad de todos los platos. No te pases de lanza con la receta ヽ(￣ω￣(￣ω￣〃)ゝ.',
     mensajeWhatsapp: '¡Canjeo mi cupón del Día 16! Hoy cocinas tú, chef.',
   },
   {
