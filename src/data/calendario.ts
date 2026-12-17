@@ -276,16 +276,16 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
   },
   {
     dia: 17,
-    titulo: 'Clásico navideño para bailar en la sala',
-    subtitulo: 'Ritmo suave junto al árbol',
+    titulo: 'Flores de nieve para este invierno ❄️',
+    subtitulo: 'Porque contigo hasta los días fríos de diciembre se sienten cálidos',
     interaccion: 'musica',
     categoriaEspecial: 'normal',
-    cancionTitulo: 'Christmas (Baby Please Come Home)',
-    cancionArtista: 'Michael Bublé',
+    cancionTitulo: 'Snow Flower (feat. Peakboy)',
+    cancionArtista: 'V (BTS) 💜',
     letraDestacada:
-      '“The snow is coming down, I’m watching it fall, lots of people around, baby please come home…”',
-    enlaceMusica: 'https://open.spotify.com/search/Christmas%20Baby%20Please%20Come%20Home%20Michael%20Buble',
-    plataformaMusica: 'Spotify',
+      '“Christmas without you would just not be Christmas at all…” — En esta temporada fría, tu llegada a mi vida es ese calorcito que derrite cualquier día gris y hace que cada instante juntos sea todavía más especial. Te amo 💜',
+    enlaceMusica: 'https://music.youtube.com/watch?v=geQOmJDvuRE&si=YVXNxAlmEBh2CFHQ&drli=1',
+    plataformaMusica: 'YouTube',
   },
   {
     dia: 18,
