@@ -293,8 +293,8 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
     subtitulo: 'Limpia el dorado para verlo',
     interaccion: 'rasca_gana',
     categoriaEspecial: 'normal',
-    premioRasca: 'Comodín: Yo hago tu pendiente más aburrido hoy',
-    detalleRasca: 'Mandado, llamada o tarea de la casa: hoy me toca resolverlo por ti.',
+    premioRasca: 'Comodín: Tu decides para que vale',
+    detalleRasca: 'Solo se puede una vez y tienes hasta el día 20 de diciembre de este año.',
   },
   {
     dia: 19,
