@@ -1,0 +1,70 @@
+{
+  "entities": {
+    "NotaDia": {
+      "title": "NotaDia",
+      "description": "Personal diary note attached to a calendar day.",
+      "type": "object",
+      "properties": {
+        "texto": {
+          "type": "string",
+          "description": "Note body written by the user.",
+          "maxLength": 2000
+        },
+        "fecha": {
+          "type": "string",
+          "description": "Formatted local date string when the note was saved.",
+          "maxLength": 64
+        }
+      },
+      "required": ["texto", "fecha"]
+    },
+    "ProgresoDia": {
+      "title": "ProgresoDia",
+      "description": "Persisted progress, coupon redemption, reaction, and personal note for a single day (1-31) of Nuestro Diciembre.",
+      "type": "object",
+      "properties": {
+        "dia": {
+          "type": "integer",
+          "description": "Calendar day number between 1 and 31."
+        },
+        "abierto": {
+          "type": "boolean",
+          "description": "Whether the day card has been opened."
+        },
+        "canjeado": {
+          "type": "boolean",
+          "description": "Whether the day's coupon/reward has been redeemed."
+        },
+        "fechaCanje": {
+          "type": "string",
+          "description": "Formatted local date string when the coupon was redeemed.",
+          "maxLength": 64
+        },
+        "reaccion": {
+          "type": "string",
+          "description": "Quick emoji reaction selected for this day.",
+          "enum": ["", "💜", "🥺", "😍", "😂", "🔥", "🎟️"],
+          "maxLength": 16
+        },
+        "nota": {
+          "$ref": "NotaDia",
+          "description": "Personal sticky note for the day."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": ["dia", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/progreso_dias/{dayId}": {
+      "schema": {
+        "$ref": "#/entities/ProgresoDia"
+      },
+      "description": "Stores synced advent calendar state per day where document ID is String(dia) from '1' to '31'."
+    }
+  }
+}

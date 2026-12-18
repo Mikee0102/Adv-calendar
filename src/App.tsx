@@ -19,36 +19,16 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { WalletDrawer } from './components/WalletDrawer';
 import { useLocalNotifications } from './hooks/useLocalNotifications';
+import {
+  cargarEstadoLocal,
+  guardarCuponCanjeado,
+  guardarDiaAbierto,
+  guardarNotaDia,
+  guardarReaccionDia,
+  sincronizarProgresoInicial,
+} from './services/progresoService';
 import { refreshAndUpdateApp } from './utils/appUpdate';
 import { getCalendarDateState, isDayUnlocked, isPreviewMode } from './utils/dateLogic';
-
-function loadNumberArray(key: string): number[] {
-  try {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) {
-      return parsed.filter((n): n is number => typeof n === 'number');
-    }
-    return [];
-  } catch {
-    return [];
-  }
-}
-
-function loadRecord<T>(key: string): Record<number, T> {
-  try {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-      return parsed as Record<number, T>;
-    }
-    return {};
-  } catch {
-    return {};
-  }
-}
 
 function formatLocalDate(date: Date = new Date()): string {
   return date.toLocaleDateString('es-MX', {
@@ -99,25 +79,23 @@ export default function App() {
     }
   });
 
-  const [openedDays, setOpenedDays] = useState<number[]>(() =>
-    loadNumberArray(STORAGE_KEYS.OPENED)
+  const [initialLocalState] = useState(() => cargarEstadoLocal());
+  const [openedDays, setOpenedDays] = useState<number[]>(initialLocalState.openedDays);
+  const [redeemedCoupons, setRedeemedCoupons] = useState<number[]>(
+    initialLocalState.redeemedCoupons
   );
-  const [redeemedCoupons, setRedeemedCoupons] = useState<number[]>(() =>
-    loadNumberArray(STORAGE_KEYS.REDEEMED)
+  const [redeemedDates, setRedeemedDates] = useState<Record<number, string>>(
+    initialLocalState.redeemedDates
   );
-  const [redeemedDates, setRedeemedDates] = useState<Record<number, string>>(() =>
-    loadRecord<string>(STORAGE_KEYS.REDEEMED_DATES)
+  const [reactions, setReactions] = useState<Record<number, string>>(
+    initialLocalState.reactions
   );
-  const [reactions, setReactions] = useState<Record<number, string>>(() =>
-    loadRecord<string>(STORAGE_KEYS.REACTIONS)
-  );
-  const [notes, setNotes] = useState<Record<number, NotaDia>>(() =>
-    loadRecord<NotaDia>(STORAGE_KEYS.NOTES)
-  );
+  const [notes, setNotes] = useState<Record<number, NotaDia>>(initialLocalState.notes);
   const [selectedDay, setSelectedDay] = useState<DiaCalendario | null>(null);
   const [isWalletOpen, setIsWalletOpen] = useState(false);
   const [now, setNow] = useState<Date>(() => new Date());
   const [isRefreshingApp, setIsRefreshingApp] = useState(false);
+  const hasSyncedInitialRef = useRef(false);
 
   const previewMode = useMemo(() => isPreviewMode(), []);
   const fullUnlockMode = previewMode || isAdminMode;
@@ -160,6 +138,15 @@ export default function App() {
     }
   }, []);
 
+  const syncFromFirestore = useCallback(async () => {
+    const synced = await sincronizarProgresoInicial();
+    setOpenedDays(synced.openedDays);
+    setRedeemedCoupons(synced.redeemedCoupons);
+    setRedeemedDates(synced.redeemedDates);
+    setReactions(synced.reactions);
+    setNotes(synced.notes);
+  }, []);
+
   const handleLogout = useCallback(() => {
     try {
       window.localStorage.removeItem(STORAGE_KEYS.AUTH);
@@ -168,10 +155,18 @@ export default function App() {
     } catch {
       // Ignorar
     }
+    hasSyncedInitialRef.current = false;
     setIsAdminMode(false);
     setIsAuthenticated(false);
     setSelectedDay(null);
+    setIsWalletOpen(false);
   }, []);
+
+  useEffect(() => {
+    if (!isAuthenticated || hasSyncedInitialRef.current) return;
+    hasSyncedInitialRef.current = true;
+    void syncFromFirestore();
+  }, [isAuthenticated, syncFromFirestore]);
 
   // Cierra la sesión automáticamente tras 2 minutos de inactividad o al regresar tras ese tiempo
   useEffect(() => {
@@ -227,15 +222,26 @@ export default function App() {
     } catch {
       // Ignorar si almacenamiento está bloqueado
     }
-    await refreshAndUpdateApp();
+    hasSyncedInitialRef.current = true;
+    try {
+      await syncFromFirestore();
+    } catch {
+      // No bloquear la entrada si ocurre algún error temporal de red o permisos
+    }
     setIsAdminMode(admin);
     setIsAuthenticated(true);
+    await refreshAndUpdateApp();
   };
 
   const handleManualRefresh = async () => {
     if (isRefreshingApp) return;
     recordActivity(true);
     setIsRefreshingApp(true);
+    try {
+      await syncFromFirestore();
+    } catch {
+      // Ignorar para permitir recarga manual
+    }
     await refreshAndUpdateApp();
     setIsRefreshingApp(false);
   };
@@ -260,13 +266,8 @@ export default function App() {
 
     const isFirstOpen = !openedDays.includes(item.dia);
     if (isFirstOpen) {
-      const nextOpened = [...openedDays, item.dia];
+      const nextOpened = guardarDiaAbierto(item.dia, openedDays);
       setOpenedDays(nextOpened);
-      try {
-        window.localStorage.setItem(STORAGE_KEYS.OPENED, JSON.stringify(nextOpened));
-      } catch {
-        // Ignorar
-      }
 
       confetti({
         particleCount: item.categoriaEspecial === 'normal' ? 60 : 95,
@@ -281,16 +282,14 @@ export default function App() {
 
   const handleRedeemCoupon = (dia: number) => {
     if (redeemedCoupons.includes(dia)) return;
-    const nextRedeemed = [...redeemedCoupons, dia];
-    const nextDates = { ...redeemedDates, [dia]: formatLocalDate() };
+    const { redeemedCoupons: nextRedeemed, redeemedDates: nextDates } = guardarCuponCanjeado(
+      dia,
+      formatLocalDate(),
+      redeemedCoupons,
+      redeemedDates
+    );
     setRedeemedCoupons(nextRedeemed);
     setRedeemedDates(nextDates);
-    try {
-      window.localStorage.setItem(STORAGE_KEYS.REDEEMED, JSON.stringify(nextRedeemed));
-      window.localStorage.setItem(STORAGE_KEYS.REDEEMED_DATES, JSON.stringify(nextDates));
-    } catch {
-      // Ignorar
-    }
   };
 
   const handleRedeemFromWallet = (dia: number) => {
@@ -304,34 +303,21 @@ export default function App() {
   };
 
   const handleSelectReaction = (dia: number, emoji: string) => {
-    const nextReactions = { ...reactions };
-    if (nextReactions[dia] === emoji) {
-      delete nextReactions[dia];
-    } else {
-      nextReactions[dia] = emoji;
-    }
+    const targetEmoji = reactions[dia] === emoji ? '' : emoji;
+    const nextReactions = guardarReaccionDia(dia, targetEmoji, reactions);
     setReactions(nextReactions);
-    try {
-      window.localStorage.setItem(STORAGE_KEYS.REACTIONS, JSON.stringify(nextReactions));
-    } catch {
-      // Ignorar
-    }
   };
 
   const handleSaveNote = (dia: number, texto: string) => {
-    const nextNotes: Record<number, NotaDia> = {
-      ...notes,
-      [dia]: {
+    const nextNotes = guardarNotaDia(
+      dia,
+      {
         texto,
         fecha: formatLocalDate(),
       },
-    };
+      notes
+    );
     setNotes(nextNotes);
-    try {
-      window.localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(nextNotes));
-    } catch {
-      // Ignorar
-    }
   };
 
   if (!isAuthenticated) {

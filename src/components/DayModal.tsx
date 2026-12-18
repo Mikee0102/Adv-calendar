@@ -455,6 +455,7 @@ export const DayModal: React.FC<DayModalProps> = ({
                 <div className="mt-2.5">
                   <textarea
                     rows={3}
+                    maxLength={2000}
                     value={noteDraft}
                     onChange={(e) => setNoteDraft(e.target.value)}
                     placeholder="Escribe aquí lo que sentiste o pensaste hoy..."

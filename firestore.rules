@@ -1,0 +1,89 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidDayId(dayId) {
+      return dayId is string
+        && dayId.size() <= 2
+        && dayId.matches('^([1-9]|[12][0-9]|3[01])$');
+    }
+
+    function isValidNote(nota) {
+      return nota is map
+        && nota.keys().hasAll(['texto', 'fecha'])
+        && nota.keys().hasOnly(['texto', 'fecha'])
+        && nota.texto is string
+        && nota.texto.size() <= 2000
+        && nota.fecha is string
+        && nota.fecha.size() <= 64;
+    }
+
+    function isValidProgresoDia(data, dayId) {
+      return data.keys().hasAll(['dia', 'updatedAt'])
+        && data.keys().hasOnly([
+          'dia',
+          'abierto',
+          'canjeado',
+          'fechaCanje',
+          'reaccion',
+          'nota',
+          'updatedAt'
+        ])
+        && data.dia is int
+        && data.dia >= 1
+        && data.dia <= 31
+        && string(data.dia) == dayId
+        && (!('abierto' in data) || data.abierto is bool)
+        && (!('canjeado' in data) || data.canjeado is bool)
+        && (!('fechaCanje' in data) || (data.fechaCanje is string && data.fechaCanje.size() <= 64))
+        && (!('reaccion' in data) || (
+          data.reaccion is string
+          && data.reaccion.size() <= 16
+          && data.reaccion in ['', '💜', '🥺', '😍', '😂', '🔥', '🎟️']
+        ))
+        && (!('nota' in data) || isValidNote(data.nota))
+        && data.updatedAt == request.time;
+    }
+
+    function isMonotonicProgressUpdate() {
+      return (!('abierto' in existing()) || existing().abierto == false || incoming().abierto == true)
+        && (!('canjeado' in existing()) || existing().canjeado == false || incoming().canjeado == true);
+    }
+
+    match /progreso_dias/{dayId} {
+      allow get: if isValidDayId(dayId);
+      allow list: if resource.data.dia >= 1
+        && resource.data.dia <= 31;
+
+      allow create: if isValidDayId(dayId)
+        && isValidProgresoDia(incoming(), dayId);
+
+      allow update: if isValidDayId(dayId)
+        && isValidProgresoDia(incoming(), dayId)
+        && incoming().dia == existing().dia
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'abierto',
+          'canjeado',
+          'fechaCanje',
+          'reaccion',
+          'nota',
+          'updatedAt'
+        ])
+        && isMonotonicProgressUpdate();
+
+      allow delete: if false;
+    }
+  }
+}
