@@ -34,8 +34,16 @@ function exitAdminView() {
   }
 }
 
-export const AdminSummaryPanel: React.FC = () => {
-  const [isUnlocked, setIsUnlocked] = useState(false);
+interface AdminSummaryPanelProps {
+  initialUnlocked?: boolean;
+  onExit?: () => void;
+}
+
+export const AdminSummaryPanel: React.FC<AdminSummaryPanelProps> = ({
+  initialUnlocked = false,
+  onExit,
+}) => {
+  const [isUnlocked, setIsUnlocked] = useState(initialUnlocked);
   const [passwordInput, setPasswordInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState('');
@@ -46,6 +54,14 @@ export const AdminSummaryPanel: React.FC = () => {
   const [loadError, setLoadError] = useState('');
   const [lastUpdated, setLastUpdated] = useState<string>('');
   const [filter, setFilter] = useState<SummaryFilter>('all');
+
+  const handleExit = () => {
+    if (onExit) {
+      onExit();
+      return;
+    }
+    exitAdminView();
+  };
 
   const fetchSummary = useCallback(async () => {
     setIsLoading(true);
@@ -222,7 +238,7 @@ export const AdminSummaryPanel: React.FC = () => {
 
             <button
               type="button"
-              onClick={exitAdminView}
+              onClick={handleExit}
               className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-2xl text-xs font-medium text-[#6C5B53] transition-colors hover:bg-[#F1E9DC] hover:text-[#241916]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -266,11 +282,11 @@ export const AdminSummaryPanel: React.FC = () => {
 
             <button
               type="button"
-              onClick={exitAdminView}
+              onClick={handleExit}
               className="inline-flex min-h-[40px] items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-medium text-[#6C5B53] transition-colors hover:bg-[#F1E9DC] hover:text-[#241916] whitespace-nowrap"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Salir</span>
+              <span>{onExit ? 'Volver' : 'Salir'}</span>
             </button>
           </div>
         </div>

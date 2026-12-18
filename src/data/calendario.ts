@@ -20,7 +20,7 @@ export const STORAGE_KEYS = {
   PUSH_SENT_DAY: 'adviento_push_sent_day_v1',
 } as const;
 
-export const ADMIN_PASSWORD = 'admin2026';
+export const ADMIN_PASSWORD = '2810';
 
 export interface NotaDia {
   texto: string;

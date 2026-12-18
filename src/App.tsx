@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
-import { CalendarDays, Eye, Heart, Lock, RefreshCw, ShieldCheck, Sparkles, Ticket } from 'lucide-react';
+import { CalendarDays, ClipboardList, Eye, Heart, Lock, RefreshCw, ShieldCheck, Sparkles, Ticket } from 'lucide-react';
 import {
   CONFIG_CALENDARIO,
   DIAS_CALENDARIO,
@@ -99,6 +99,7 @@ function CalendarApp() {
   const [notes, setNotes] = useState<Record<number, NotaDia>>(initialLocalState.notes);
   const [selectedDay, setSelectedDay] = useState<DiaCalendario | null>(null);
   const [isWalletOpen, setIsWalletOpen] = useState(false);
+  const [showAdminSummaryInSession, setShowAdminSummaryInSession] = useState(false);
   const [now, setNow] = useState<Date>(() => new Date());
   const [isRefreshingApp, setIsRefreshingApp] = useState(false);
   const hasSyncedInitialRef = useRef(false);
@@ -163,6 +164,7 @@ function CalendarApp() {
     }
     hasSyncedInitialRef.current = false;
     setIsAdminMode(false);
+    setShowAdminSummaryInSession(false);
     setIsAuthenticated(false);
     setSelectedDay(null);
     setIsWalletOpen(false);
@@ -258,6 +260,7 @@ function CalendarApp() {
     } catch {
       // Ignorar
     }
+    setShowAdminSummaryInSession(false);
     setIsAdminMode(false);
   };
 
@@ -332,6 +335,15 @@ function CalendarApp() {
         <LockScreen onUnlock={handleUnlockAuth} />
         <OfflineIndicator />
       </>
+    );
+  }
+
+  if (isAdminMode && showAdminSummaryInSession) {
+    return (
+      <AdminSummaryPanel
+        initialUnlocked
+        onExit={() => setShowAdminSummaryInSession(false)}
+      />
     );
   }
 
@@ -452,6 +464,14 @@ function CalendarApp() {
               Vista de desarrollador activa: puedes abrir y revisar cualquiera de los 31 días sin restricción de fecha.
             </p>
             <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowAdminSummaryInSession(true)}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#1E4332]/35 bg-[#1E4332] px-3.5 py-1.5 text-xs font-medium text-[#FAF6F0] transition-colors hover:bg-[#153124]"
+              >
+                <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Panel de resumen</span>
+              </button>
               <button
                 type="button"
                 onClick={() => {
