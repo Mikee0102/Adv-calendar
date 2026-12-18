@@ -15,6 +15,17 @@ export function isPreviewMode(search: string = typeof window !== 'undefined' ? w
   }
 }
 
+export function isAdminPanelQuery(
+  search: string = typeof window !== 'undefined' ? window.location.search : ''
+): boolean {
+  try {
+    const params = new URLSearchParams(search);
+    return params.get('admin') === 'true';
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Evalúa la fecha estricta del dispositivo (sin depender de localStorage).
  * - Antes del 1 de diciembre (month < 11): bloqueo total + cuenta regresiva.

@@ -29,7 +29,7 @@ export interface EstadoLocalProgreso {
   notes: Record<number, NotaDia>;
 }
 
-interface ProgresoDiaDoc {
+export interface ProgresoDiaDoc {
   dia: number;
   abierto?: boolean;
   canjeado?: boolean;
@@ -384,3 +384,58 @@ export function guardarNotaDia(
   void escribirProgresoDia(dia, { nota: safeNote });
   return nextNotes;
 }
+
+/**
+ * Lectura directa de solo lectura desde Firestore para el Panel de Resumen (?admin=true).
+ * No lee ni modifica localStorage ni realiza escrituras en Firestore.
+ */
+export async function leerResumenFirestore(): Promise<ProgresoDiaDoc[]> {
+  if (!db) {
+    throw new Error('Firebase no está configurado en esta aplicación.');
+  }
+
+  const firestore = db;
+  const rows: ProgresoDiaDoc[] = [];
+
+  try {
+    const q = query(
+      collection(firestore, COLLECTION_NAME),
+      where('dia', '>=', 1),
+      where('dia', '<=', 31),
+      limit(31)
+    );
+    const snapshot = await getDocs(q);
+    snapshot.forEach((docSnap) => {
+      const data = docSnap.data() as Partial<ProgresoDiaDoc>;
+      const diaNum = typeof data.dia === 'number' ? data.dia : Number(docSnap.id);
+      if (!isValidDay(diaNum)) return;
+
+      rows.push({
+        dia: diaNum,
+        abierto: Boolean(data.abierto),
+        canjeado: Boolean(data.canjeado),
+        fechaCanje: typeof data.fechaCanje === 'string' ? data.fechaCanje : undefined,
+        reaccion:
+          typeof data.reaccion === 'string' && data.reaccion !== ''
+            ? data.reaccion
+            : undefined,
+        nota:
+          data.nota &&
+          typeof data.nota.texto === 'string' &&
+          typeof data.nota.fecha === 'string'
+            ? { texto: data.nota.texto, fecha: data.nota.fecha }
+            : undefined,
+      });
+    });
+  } catch (error) {
+    if (isPermissionError(error)) {
+      handleFirestoreError(error, OperationType.LIST, COLLECTION_NAME);
+    }
+    throw error instanceof Error
+      ? error
+      : new Error('No se pudieron cargar los datos desde Firestore.');
+  }
+
+  return rows.sort((a, b) => a.dia - b.dia);
+}
+

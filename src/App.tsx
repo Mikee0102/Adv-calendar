@@ -8,6 +8,7 @@ import {
   NotaDia,
   STORAGE_KEYS,
 } from './data/calendario';
+import { AdminSummaryPanel } from './components/AdminSummaryPanel';
 import { CalendarCard } from './components/CalendarCard';
 import { CelestialBackdrop } from './components/CelestialAccents';
 import { CountdownBanner } from './components/CountdownBanner';
@@ -28,7 +29,12 @@ import {
   sincronizarProgresoInicial,
 } from './services/progresoService';
 import { refreshAndUpdateApp } from './utils/appUpdate';
-import { getCalendarDateState, isDayUnlocked, isPreviewMode } from './utils/dateLogic';
+import {
+  getCalendarDateState,
+  isAdminPanelQuery,
+  isDayUnlocked,
+  isPreviewMode,
+} from './utils/dateLogic';
 
 function formatLocalDate(date: Date = new Date()): string {
   return date.toLocaleDateString('es-MX', {
@@ -56,7 +62,7 @@ function isSessionValid(): boolean {
   }
 }
 
-export default function App() {
+function CalendarApp() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
     const valid = isSessionValid();
     if (!valid) {
@@ -564,3 +570,12 @@ export default function App() {
     </div>
   );
 }
+
+export default function App() {
+  const showAdminSummary = useMemo(() => isAdminPanelQuery(), []);
+  if (showAdminSummary) {
+    return <AdminSummaryPanel />;
+  }
+  return <CalendarApp />;
+}
+
