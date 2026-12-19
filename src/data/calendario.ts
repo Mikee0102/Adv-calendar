@@ -3,7 +3,7 @@ import imgCafeHilen from '../assets/images/cafehilen.jpeg';
 import imgDia15 from '../assets/images/dia15.jpg';
 import imgBrindisAnoNuevo from '../assets/images/polaroid_brindis_ano_nuevo_1795853098887.jpg';
 import imgCafeInvierno from '../assets/images/polaroid_cafe_invierno_1795853097727.jpg';
-import imgLucesNavidad from '../assets/images/polaroid_luces_navidad_1795853097252.jpg';
+import imgDia19 from '../assets/images/dia19.jpg';
 import imgNochebuenaMesa from '../assets/images/polaroid_nochebuena_mesa_1795853099404.jpg';
 import video5Dic from '../assets/images/video5dic - Trim.mp4';
 
@@ -304,10 +304,10 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
     subtitulo: 'Pequeño recuerdo de invierno',
     interaccion: 'mensaje',
     categoriaEspecial: 'normal',
-    foto: imgLucesNavidad,
+    foto: imgDia19,
     pieFoto: 'Promesa de más paseos nocturnos',
     carta:
-      'Quiero que sigamos coleccionando momentos sencillos: caminatas con las manos en los bolsillos, risas en el tráfico y conversaciones largas cuando todos ya están dormidos.',
+      'Mi vida, me gustaría que sigamos coleccionando momentos sencillos: caminatas con las manos en los bolsillos, risas en cualquier lugar, conversaciones largas cuando todos ya están dormidos... Cosas random xd. Sé que aún te debo muchas cosas que te he dicho pero no he hecho, las haré  muy pronto, además, si algún día no importa cuando, quieres salir o hacer algo, avisame, no importa que sea, mientras sea contigo.',
   },
   {
     dia: 20,
@@ -418,7 +418,7 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
     subtitulo: 'A tres días de despedir diciembre',
     interaccion: 'mensaje',
     categoriaEspecial: 'normal',
-    foto: imgLucesNavidad,
+    foto: imgCafeInvierno,
     pieFoto: 'Últimos días con las luces encendidas',
     carta:
       'Miro atrás estos meses y me doy cuenta de cuánto crecimos juntos. Incluso en los días difíciles supimos encontrarnos la mano. Me siento muy afortunado de empezar otro ciclo contigo.',

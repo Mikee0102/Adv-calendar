@@ -97,6 +97,11 @@ function CalendarApp() {
     initialLocalState.reactions
   );
   const [notes, setNotes] = useState<Record<number, NotaDia>>(initialLocalState.notes);
+  const [adminOpenedDays, setAdminOpenedDays] = useState<number[]>([]);
+  const [adminRedeemedCoupons, setAdminRedeemedCoupons] = useState<number[]>([]);
+  const [adminRedeemedDates, setAdminRedeemedDates] = useState<Record<number, string>>({});
+  const [adminReactions, setAdminReactions] = useState<Record<number, string>>({});
+  const [adminNotes, setAdminNotes] = useState<Record<number, NotaDia>>({});
   const [selectedDay, setSelectedDay] = useState<DiaCalendario | null>(null);
   const [isWalletOpen, setIsWalletOpen] = useState(false);
   const [showAdminSummaryInSession, setShowAdminSummaryInSession] = useState(false);
@@ -165,6 +170,11 @@ function CalendarApp() {
     hasSyncedInitialRef.current = false;
     setIsAdminMode(false);
     setShowAdminSummaryInSession(false);
+    setAdminOpenedDays([]);
+    setAdminRedeemedCoupons([]);
+    setAdminRedeemedDates({});
+    setAdminReactions({});
+    setAdminNotes({});
     setIsAuthenticated(false);
     setSelectedDay(null);
     setIsWalletOpen(false);
@@ -254,12 +264,21 @@ function CalendarApp() {
     setIsRefreshingApp(false);
   };
 
+  const clearAdminPreviewState = () => {
+    setAdminOpenedDays([]);
+    setAdminRedeemedCoupons([]);
+    setAdminRedeemedDates({});
+    setAdminReactions({});
+    setAdminNotes({});
+  };
+
   const handleExitAdminMode = () => {
     try {
       window.localStorage.removeItem(STORAGE_KEYS.ADMIN_AUTH);
     } catch {
       // Ignorar
     }
+    clearAdminPreviewState();
     setShowAdminSummaryInSession(false);
     setIsAdminMode(false);
   };
@@ -271,6 +290,21 @@ function CalendarApp() {
 
     if (midnightNoticeDay === item.dia) {
       dismissMidnightNotice();
+    }
+
+    if (fullUnlockMode) {
+      // En modo admin/preview solo se revela temporalmente en memoria sin guardar en localStorage/Firestore
+      if (!openedDays.includes(item.dia) && !adminOpenedDays.includes(item.dia)) {
+        setAdminOpenedDays((prev) => [...prev, item.dia]);
+        confetti({
+          particleCount: item.categoriaEspecial === 'normal' ? 60 : 95,
+          spread: 75,
+          origin: { y: 0.6 },
+          colors: ['#7A1E2E', '#C69C4A', '#1E4332', '#FAF6F0'],
+        });
+      }
+      setSelectedDay(item);
+      return;
     }
 
     const isFirstOpen = !openedDays.includes(item.dia);
@@ -290,6 +324,15 @@ function CalendarApp() {
   };
 
   const handleRedeemCoupon = (dia: number) => {
+    if (!isDayUnlocked(dia, now, fullUnlockMode)) return;
+
+    if (fullUnlockMode) {
+      if (redeemedCoupons.includes(dia) || adminRedeemedCoupons.includes(dia)) return;
+      setAdminRedeemedCoupons((prev) => [...prev, dia]);
+      setAdminRedeemedDates((prev) => ({ ...prev, [dia]: formatLocalDate() }));
+      return;
+    }
+
     if (redeemedCoupons.includes(dia)) return;
     const { redeemedCoupons: nextRedeemed, redeemedDates: nextDates } = guardarCuponCanjeado(
       dia,
@@ -312,20 +355,32 @@ function CalendarApp() {
   };
 
   const handleSelectReaction = (dia: number, emoji: string) => {
+    if (fullUnlockMode) {
+      const current = dia in adminReactions ? adminReactions[dia] : reactions[dia] || '';
+      const targetEmoji = current === emoji ? '' : emoji;
+      setAdminReactions((prev) => ({ ...prev, [dia]: targetEmoji }));
+      return;
+    }
+
+    if (!isDayUnlocked(dia, now, false)) return;
     const targetEmoji = reactions[dia] === emoji ? '' : emoji;
     const nextReactions = guardarReaccionDia(dia, targetEmoji, reactions);
     setReactions(nextReactions);
   };
 
   const handleSaveNote = (dia: number, texto: string) => {
-    const nextNotes = guardarNotaDia(
-      dia,
-      {
-        texto,
-        fecha: formatLocalDate(),
-      },
-      notes
-    );
+    const newNote: NotaDia = {
+      texto,
+      fecha: formatLocalDate(),
+    };
+
+    if (fullUnlockMode) {
+      setAdminNotes((prev) => ({ ...prev, [dia]: newNote }));
+      return;
+    }
+
+    if (!isDayUnlocked(dia, now, false)) return;
+    const nextNotes = guardarNotaDia(dia, newNote, notes);
     setNotes(nextNotes);
   };
 
@@ -351,16 +406,35 @@ function CalendarApp() {
     isDayUnlocked(d.dia, now, fullUnlockMode)
   ).length;
 
+  const effectiveOpenedDays = fullUnlockMode
+    ? Array.from(new Set([...openedDays, ...adminOpenedDays]))
+    : openedDays.filter((dia) => isDayUnlocked(dia, now, false));
+
+  const effectiveRedeemedCoupons = fullUnlockMode
+    ? Array.from(new Set([...redeemedCoupons, ...adminRedeemedCoupons]))
+    : redeemedCoupons.filter((dia) => isDayUnlocked(dia, now, false));
+
+  const effectiveRedeemedDates = fullUnlockMode
+    ? { ...redeemedDates, ...adminRedeemedDates }
+    : redeemedDates;
+
+  const effectiveReactions = fullUnlockMode
+    ? { ...reactions, ...adminReactions }
+    : reactions;
+
+  const effectiveNotes = fullUnlockMode ? { ...notes, ...adminNotes } : notes;
+
   const earnedWalletItems = DIAS_CALENDARIO.filter(
     (d) =>
-      openedDays.includes(d.dia) &&
+      isDayUnlocked(d.dia, now, fullUnlockMode) &&
+      effectiveOpenedDays.includes(d.dia) &&
       (d.interaccion === 'cupon' ||
         d.interaccion === 'rasca_gana' ||
         d.interaccion === 'regalo_fisico')
   );
 
   const availableWalletCount = earnedWalletItems.filter(
-    (d) => !redeemedCoupons.includes(d.dia)
+    (d) => !effectiveRedeemedCoupons.includes(d.dia)
   ).length;
 
   const midnightNoticeItem =
@@ -424,7 +498,7 @@ function CalendarApp() {
                 ·
               </span>
               <span className="tabular-nums">
-                {openedDays.length} de 31 abiertos
+                {effectiveOpenedDays.length} de 31 abiertos
               </span>
             </p>
             <h1 className="font-display mt-1 text-3xl font-semibold tracking-tight text-[#241916] text-balance sm:text-4xl">
@@ -518,8 +592,8 @@ function CalendarApp() {
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4 lg:grid-cols-6">
             {DIAS_CALENDARIO.map((item) => {
               const unlocked = isDayUnlocked(item.dia, now, fullUnlockMode);
-              const isOpened = openedDays.includes(item.dia);
-              const isRedeemed = redeemedCoupons.includes(item.dia);
+              const isOpened = effectiveOpenedDays.includes(item.dia);
+              const isRedeemed = effectiveRedeemedCoupons.includes(item.dia);
               const isToday =
                 !fullUnlockMode && dateState.isDecember && item.dia === dateState.currentDay;
 
@@ -531,7 +605,7 @@ function CalendarApp() {
                   isOpened={isOpened}
                   isRedeemed={isRedeemed}
                   isToday={isToday}
-                  reaction={reactions[item.dia]}
+                  reaction={effectiveReactions[item.dia] || undefined}
                   onSelect={handleSelectDay}
                 />
               );
@@ -568,8 +642,8 @@ function CalendarApp() {
       <WalletDrawer
         isOpen={isWalletOpen}
         items={earnedWalletItems}
-        redeemedCoupons={redeemedCoupons}
-        redeemedDates={redeemedDates}
+        redeemedCoupons={effectiveRedeemedCoupons}
+        redeemedDates={effectiveRedeemedDates}
         onRedeem={handleRedeemFromWallet}
         onOpenDay={(item) => handleSelectDay(item)}
         onClose={() => setIsWalletOpen(false)}
@@ -577,9 +651,9 @@ function CalendarApp() {
 
       <DayModal
         item={selectedDay}
-        isRedeemed={selectedDay ? redeemedCoupons.includes(selectedDay.dia) : false}
-        reaction={selectedDay ? reactions[selectedDay.dia] : undefined}
-        savedNote={selectedDay ? notes[selectedDay.dia] : undefined}
+        isRedeemed={selectedDay ? effectiveRedeemedCoupons.includes(selectedDay.dia) : false}
+        reaction={selectedDay ? effectiveReactions[selectedDay.dia] || undefined : undefined}
+        savedNote={selectedDay ? effectiveNotes[selectedDay.dia] : undefined}
         onRedeemCoupon={handleRedeemCoupon}
         onSelectReaction={handleSelectReaction}
         onSaveNote={handleSaveNote}
