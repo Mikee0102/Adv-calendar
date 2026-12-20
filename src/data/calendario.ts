@@ -311,15 +311,15 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
   },
   {
     dia: 20,
-    titulo: 'Vale por tarde de juegos de mesa',
-    subtitulo: 'Sin distracciones ni teléfonos',
+    titulo: 'Vale por día de compras',
+    subtitulo: 'Ir a cualquier centro comercial de tu elección juntos :3',
     interaccion: 'cupon',
     categoriaEspecial: 'normal',
     codigoCupon: 'JUEGOS-20',
-    validezCupon: 'Válido este fin de semana',
+    validezCupon: 'Valido estos últimos días de descanso,',
     descripcionCupon:
-      'Dos horas de partidas seguidas, botanas ricas y revancha obligatoria si pierdes la primera ronda.',
-    mensajeWhatsapp: '¡Día 20 canjeado! Prepárate para nuestra tarde de juegos.',
+      'No es necesario comprar cosas, pero la idea es ir a turistear un día, siempre he querido hacer cosas así, y si sale algún otro plan pues lo hacemos y al final vamos por un helado :3.',
+    mensajeWhatsapp: '¡Día 20 canjeado! Prepárate para nuestro día como turistas.',
   },
   {
     dia: 21,
