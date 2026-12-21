@@ -397,7 +397,10 @@ function CalendarApp() {
     return (
       <AdminSummaryPanel
         initialUnlocked
-        onExit={() => setShowAdminSummaryInSession(false)}
+        onExit={() => {
+          setShowAdminSummaryInSession(false);
+          void syncFromFirestore();
+        }}
       />
     );
   }
@@ -456,6 +459,17 @@ function CalendarApp() {
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            {isAdminMode && (
+              <button
+                type="button"
+                onClick={() => setShowAdminSummaryInSession(true)}
+                aria-label="Gestionar notas y cupones"
+                title="Gestionar notas y cupones (Admin)"
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#1E4332] transition-colors hover:bg-[#1E4332]/10"
+              >
+                <ClipboardList className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
             <NotificationButton
               isSupported={isNotifSupported}
               permission={notifPermission}
@@ -535,16 +549,16 @@ function CalendarApp() {
             className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#7A1E2E]/25 bg-[#FFFEFA] px-4 py-3"
           >
             <p className="text-xs text-[#6C5B53]">
-              Vista de desarrollador activa: puedes abrir y revisar cualquiera de los 31 días sin restricción de fecha.
+              Vista de administrador activa: revisa los 31 días y gestiona notas o reactiva cupones (invisible para usuario normal).
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setShowAdminSummaryInSession(true)}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#1E4332]/35 bg-[#1E4332] px-3.5 py-1.5 text-xs font-medium text-[#FAF6F0] transition-colors hover:bg-[#153124]"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#1E4332]/35 bg-[#1E4332] px-3.5 py-1.5 text-xs font-semibold text-[#FAF6F0] shadow-xs transition-colors hover:bg-[#153124]"
               >
                 <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Panel de resumen</span>
+                <span>Gestionar notas y cupones</span>
               </button>
               <button
                 type="button"
