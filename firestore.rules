@@ -47,19 +47,23 @@ service cloud.firestore {
         && string(data.dia) == dayId
         && (!('abierto' in data) || data.abierto is bool)
         && (!('canjeado' in data) || data.canjeado is bool)
-        && (!('fechaCanje' in data) || (data.fechaCanje is string && data.fechaCanje.size() <= 64))
+        && (!('fechaCanje' in data) || data.fechaCanje == null || (data.fechaCanje is string && data.fechaCanje.size() <= 64))
         && (!('reaccion' in data) || (
           data.reaccion is string
           && data.reaccion.size() <= 16
           && data.reaccion in ['', '💜', '🥺', '😍', '😂', '🔥', '🎟️']
         ))
-        && (!('nota' in data) || isValidNote(data.nota))
+        && (!('nota' in data) || data.nota == null || isValidNote(data.nota))
         && data.updatedAt == request.time;
     }
 
-    function isMonotonicProgressUpdate() {
+    function isValidProgressTransition() {
       return (!('abierto' in existing()) || existing().abierto == false || incoming().abierto == true)
-        && (!('canjeado' in existing()) || existing().canjeado == false || incoming().canjeado == true);
+        && (
+          !('canjeado' in incoming())
+          || incoming().canjeado == true
+          || (incoming().canjeado == false && (!('fechaCanje' in incoming()) || incoming().fechaCanje == null))
+        );
     }
 
     match /progreso_dias/{dayId} {
@@ -81,7 +85,7 @@ service cloud.firestore {
           'nota',
           'updatedAt'
         ])
-        && isMonotonicProgressUpdate();
+        && isValidProgressTransition();
 
       allow delete: if false;
     }

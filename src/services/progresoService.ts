@@ -6,6 +6,7 @@ import {
   query,
   serverTimestamp,
   setDoc,
+  updateDoc,
   where,
 } from 'firebase/firestore';
 import { NotaDia, STORAGE_KEYS } from '../data/calendario';
@@ -116,8 +117,13 @@ export async function sincronizarProgresoInicial(
     return local;
   }
 
+  interface RemoteProgresoDoc extends ProgresoDiaDoc {
+    fechaCanjeNull?: boolean;
+    notaNull?: boolean;
+  }
+
   const firestore = db;
-  const remoteMap = new Map<number, ProgresoDiaDoc>();
+  const remoteMap = new Map<number, RemoteProgresoDoc>();
 
   try {
     const q = query(
@@ -128,21 +134,24 @@ export async function sincronizarProgresoInicial(
     );
     const snapshot = await getDocs(q);
     snapshot.forEach((docSnap) => {
-      const data = docSnap.data() as Partial<ProgresoDiaDoc>;
+      const data = docSnap.data() as Record<string, unknown>;
       const diaNum = typeof data.dia === 'number' ? data.dia : Number(docSnap.id);
       if (isValidDay(diaNum)) {
+        const rawNota = data.nota as Partial<NotaDia> | null | undefined;
         remoteMap.set(diaNum, {
           dia: diaNum,
-          abierto: data.abierto,
-          canjeado: data.canjeado,
+          abierto: typeof data.abierto === 'boolean' ? data.abierto : undefined,
+          canjeado: typeof data.canjeado === 'boolean' ? data.canjeado : undefined,
           fechaCanje: typeof data.fechaCanje === 'string' ? data.fechaCanje : undefined,
+          fechaCanjeNull: data.fechaCanje === null,
           reaccion: typeof data.reaccion === 'string' ? data.reaccion : undefined,
           nota:
-            data.nota &&
-            typeof data.nota.texto === 'string' &&
-            typeof data.nota.fecha === 'string'
-              ? { texto: data.nota.texto, fecha: data.nota.fecha }
+            rawNota &&
+            typeof rawNota.texto === 'string' &&
+            typeof rawNota.fecha === 'string'
+              ? { texto: rawNota.texto, fecha: rawNota.fecha }
               : undefined,
+          notaNull: rawNota === null,
         });
       }
     });
@@ -176,11 +185,18 @@ export async function sincronizarProgresoInicial(
     if (remote?.abierto) {
       mergedOpened.add(dia);
     }
-    if (remote?.canjeado) {
+    if (remote?.canjeado === true) {
       mergedRedeemed.add(dia);
+    } else if (remote?.canjeado === false) {
+      // Respeta reactivación de cupón realizada desde el panel admin
+      mergedRedeemed.delete(dia);
+      delete mergedRedeemedDates[dia];
     }
+
     if (remote?.fechaCanje) {
       mergedRedeemedDates[dia] = remote.fechaCanje;
+    } else if (remote?.fechaCanjeNull) {
+      delete mergedRedeemedDates[dia];
     }
 
     if (remote?.reaccion !== undefined) {
@@ -193,6 +209,9 @@ export async function sincronizarProgresoInicial(
 
     if (remote?.nota?.texto) {
       mergedNotes[dia] = remote.nota;
+    } else if (remote?.notaNull) {
+      // Respeta eliminación de nota realizada desde el panel admin
+      delete mergedNotes[dia];
     }
 
     // Detectar datos locales que aún no están en Firestore para migrarlos automáticamente
@@ -203,11 +222,16 @@ export async function sincronizarProgresoInicial(
       patch.abierto = true;
       needsUpload = true;
     }
-    if (localRedeemed && !remote?.canjeado) {
+    if (localRedeemed && remote?.canjeado === undefined) {
       patch.canjeado = true;
       needsUpload = true;
     }
-    if (localFechaCanje && !remote?.fechaCanje) {
+    if (
+      localFechaCanje &&
+      !remote?.fechaCanje &&
+      !remote?.fechaCanjeNull &&
+      remote?.canjeado !== false
+    ) {
       patch.fechaCanje = localFechaCanje.slice(0, MAX_DATE_STRING_LENGTH);
       needsUpload = true;
     }
@@ -215,7 +239,7 @@ export async function sincronizarProgresoInicial(
       patch.reaccion = localReaction;
       needsUpload = true;
     }
-    if (localNote?.texto && !remote?.nota?.texto) {
+    if (localNote?.texto && !remote?.nota?.texto && !remote?.notaNull) {
       patch.nota = sanitizeNote(localNote);
       needsUpload = true;
     }
@@ -439,3 +463,59 @@ export async function leerResumenFirestore(): Promise<ProgresoDiaDoc[]> {
   return rows.sort((a, b) => a.dia - b.dia);
 }
 
+/**
+ * Elimina la nota de un día directamente en Firestore (marcando nota: null
+ * para que la vista normal no restaure la nota desde localStorage al sincronizar).
+ */
+export async function eliminarNotaFirestore(dia: number): Promise<void> {
+  if (!db) {
+    throw new Error('Firebase no está configurado en esta aplicación.');
+  }
+  if (!isValidDay(dia)) {
+    throw new Error('Número de día inválido.');
+  }
+
+  const docPath = `${COLLECTION_NAME}/${dia}`;
+  try {
+    await updateDoc(doc(db, COLLECTION_NAME, String(dia)), {
+      nota: null,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    if (isPermissionError(error)) {
+      handleFirestoreError(error, OperationType.UPDATE, docPath);
+    }
+    throw error instanceof Error
+      ? error
+      : new Error('No se pudo eliminar la nota en Firestore.');
+  }
+}
+
+/**
+ * Reactiva un cupón/premio canjeado directamente en Firestore
+ * estableciendo canjeado: false y fechaCanje: null.
+ */
+export async function reactivarCuponFirestore(dia: number): Promise<void> {
+  if (!db) {
+    throw new Error('Firebase no está configurado en esta aplicación.');
+  }
+  if (!isValidDay(dia)) {
+    throw new Error('Número de día inválido.');
+  }
+
+  const docPath = `${COLLECTION_NAME}/${dia}`;
+  try {
+    await updateDoc(doc(db, COLLECTION_NAME, String(dia)), {
+      canjeado: false,
+      fechaCanje: null,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    if (isPermissionError(error)) {
+      handleFirestoreError(error, OperationType.UPDATE, docPath);
+    }
+    throw error instanceof Error
+      ? error
+      : new Error('No se pudo reactivar el cupón en Firestore.');
+  }
+}

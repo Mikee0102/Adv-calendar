@@ -36,8 +36,8 @@
           "description": "Whether the day's coupon/reward has been redeemed."
         },
         "fechaCanje": {
-          "type": "string",
-          "description": "Formatted local date string when the coupon was redeemed.",
+          "type": ["string", "null"],
+          "description": "Formatted local date string when the coupon was redeemed, or null when reactivated.",
           "maxLength": 64
         },
         "reaccion": {
@@ -48,7 +48,7 @@
         },
         "nota": {
           "$ref": "NotaDia",
-          "description": "Personal sticky note for the day."
+          "description": "Personal sticky note for the day, or null when deleted by admin."
         },
         "updatedAt": {
           "type": "string",

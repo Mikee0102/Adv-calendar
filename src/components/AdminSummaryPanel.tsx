@@ -1,19 +1,39 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertCircle,
   ArrowLeft,
   CalendarCheck2,
+  CheckCircle2,
   Eye,
   EyeOff,
   KeyRound,
   MessageSquareText,
   RefreshCw,
+  RotateCcw,
   ShieldCheck,
   Smile,
   TicketCheck,
+  Trash2,
 } from 'lucide-react';
 import { ADMIN_PASSWORD, CONFIG_CALENDARIO, DIAS_CALENDARIO, DiaCalendario } from '../data/calendario';
-import { ProgresoDiaDoc, leerResumenFirestore } from '../services/progresoService';
+import {
+  ProgresoDiaDoc,
+  eliminarNotaFirestore,
+  leerResumenFirestore,
+  reactivarCuponFirestore,
+} from '../services/progresoService';
 import { CardCelestialSparkle, CelestialBackdrop } from './CelestialAccents';
+
+type PendingAction =
+  | { dia: number; type: 'delete_note' }
+  | { dia: number; type: 'reactivate_coupon' }
+  | null;
+
+interface ToastMessage {
+  id: number;
+  type: 'success' | 'error';
+  text: string;
+}
 
 type SummaryFilter = 'all' | 'notes' | 'redeemed';
 
@@ -54,6 +74,86 @@ export const AdminSummaryPanel: React.FC<AdminSummaryPanelProps> = ({
   const [loadError, setLoadError] = useState('');
   const [lastUpdated, setLastUpdated] = useState<string>('');
   const [filter, setFilter] = useState<SummaryFilter>('all');
+  const [pendingAction, setPendingAction] = useState<PendingAction>(null);
+  const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const showToast = useCallback((type: 'success' | 'error', text: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    const id = Date.now();
+    setToast({ id, type, text });
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast((prev) => (prev?.id === id ? null : prev));
+      toastTimerRef.current = null;
+    }, 3500);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleConfirmDeleteNote = useCallback(
+    async (dia: number) => {
+      const actionKey = `note-${dia}`;
+      setBusyKey(actionKey);
+      try {
+        await eliminarNotaFirestore(dia);
+        setRecords((prev) =>
+          prev.map((docItem) =>
+            docItem.dia === dia ? { ...docItem, nota: undefined } : docItem
+          )
+        );
+        setPendingAction(null);
+        showToast('success', 'Nota eliminada');
+      } catch (error) {
+        showToast(
+          'error',
+          error instanceof Error
+            ? error.message
+            : 'No se pudo eliminar la nota en Firestore.'
+        );
+      } finally {
+        setBusyKey(null);
+      }
+    },
+    [showToast]
+  );
+
+  const handleConfirmReactivateCoupon = useCallback(
+    async (dia: number) => {
+      const actionKey = `coupon-${dia}`;
+      setBusyKey(actionKey);
+      try {
+        await reactivarCuponFirestore(dia);
+        setRecords((prev) =>
+          prev.map((docItem) =>
+            docItem.dia === dia
+              ? { ...docItem, canjeado: false, fechaCanje: undefined }
+              : docItem
+          )
+        );
+        setPendingAction(null);
+        showToast('success', 'Cupón reactivado correctamente');
+      } catch (error) {
+        showToast(
+          'error',
+          error instanceof Error
+            ? error.message
+            : 'No se pudo reactivar el cupón en Firestore.'
+        );
+      } finally {
+        setBusyKey(null);
+      }
+    },
+    [showToast]
+  );
 
   const handleExit = () => {
     if (onExit) {
@@ -174,13 +274,13 @@ export const AdminSummaryPanel: React.FC<AdminSummaryPanelProps> = ({
 
           <div className="mt-5 text-center">
             <p className="text-xs font-medium tracking-[0.16em] text-[#1E4332] uppercase">
-              Solo lectura · Firestore
+              Gestión Admin · Firestore
             </p>
             <h1 className="font-display mt-2 text-3xl font-semibold tracking-tight text-[#7A1E2E] sm:text-4xl">
               Panel de Resumen
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-[#6C5B53]">
-              Vista privada para consultar reacciones, notas y cupones de {CONFIG_CALENDARIO.titulo}.
+              Vista privada para revisar y gestionar notas, reacciones y cupones de {CONFIG_CALENDARIO.titulo}.
             </p>
           </div>
 
@@ -262,7 +362,7 @@ export const AdminSummaryPanel: React.FC<AdminSummaryPanelProps> = ({
               Resumen Admin
             </span>
             <span className="hidden rounded-full border border-[#1E4332]/25 bg-[#1E4332]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#1E4332] sm:inline">
-              Solo lectura
+              Gestión Firestore
             </span>
           </div>
 
@@ -296,7 +396,7 @@ export const AdminSummaryPanel: React.FC<AdminSummaryPanelProps> = ({
         <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
           <div>
             <p className="text-xs font-medium text-[#1E4332]">
-              Colección progreso_dias · Lectura directa de Firestore
+              Colección progreso_dias · Conectado a Firestore
             </p>
             <h1 className="font-display mt-1 text-3xl font-semibold text-[#241916] sm:text-4xl">
               Actividad en {CONFIG_CALENDARIO.titulo}
@@ -408,7 +508,7 @@ export const AdminSummaryPanel: React.FC<AdminSummaryPanelProps> = ({
           </div>
         )}
 
-        {/* Lista de interacciones (solo lectura) */}
+        {/* Lista de interacciones con gestión de notas y cupones */}
         <section aria-label="Lista de comentarios y reacciones" className="mt-6 space-y-4">
           {isLoading && records.length === 0 ? (
             <div className="rounded-3xl border border-[#C69C4A]/30 bg-[#FFFEFA] p-8 text-center text-sm text-[#6C5B53]">
@@ -438,6 +538,14 @@ export const AdminSummaryPanel: React.FC<AdminSummaryPanelProps> = ({
                 : hasReward
                   ? 'border-[#C69C4A]/50 bg-[#FAF3E6] text-[#8F651A]'
                   : 'border-[#7A1E2E]/25 bg-[#7A1E2E]/8 text-[#7A1E2E]';
+
+              const isConfirmingDeleteNote =
+                pendingAction?.dia === day.dia && pendingAction.type === 'delete_note';
+              const isConfirmingReactivateCoupon =
+                pendingAction?.dia === day.dia && pendingAction.type === 'reactivate_coupon';
+              const isDeletingNote = busyKey === `note-${day.dia}`;
+              const isReactivatingCoupon = busyKey === `coupon-${day.dia}`;
+              const isCardBusy = isDeletingNote || isReactivatingCoupon;
 
               return (
                 <article
@@ -485,9 +593,95 @@ export const AdminSummaryPanel: React.FC<AdminSummaryPanelProps> = ({
                       <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#241916]">
                         {progress.nota.texto}
                       </p>
-                      <p className="mt-2 text-[11px] font-medium text-[#6C5B53]">
-                        Escrito el {progress.nota.fecha}
-                      </p>
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-[11px] font-medium text-[#6C5B53]">
+                          Escrito el {progress.nota.fecha}
+                        </p>
+
+                        {!isConfirmingDeleteNote && (
+                          <button
+                            type="button"
+                            disabled={isCardBusy}
+                            onClick={() =>
+                              setPendingAction({ dia: day.dia, type: 'delete_note' })
+                            }
+                            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#7A1E2E]/25 bg-[#FFFEFA] px-2.5 py-1 text-[11px] font-semibold text-[#7A1E2E] transition-colors hover:border-[#7A1E2E]/50 hover:bg-[#7A1E2E]/8 disabled:opacity-50"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Borrar nota</span>
+                          </button>
+                        )}
+                      </div>
+
+                      {isConfirmingDeleteNote && (
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#7A1E2E]/25 bg-[#7A1E2E]/8 px-3 py-2.5">
+                          <span className="text-xs font-medium text-[#7A1E2E]">
+                            ¿Eliminar esta nota de Firestore?
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              disabled={isDeletingNote}
+                              onClick={() => setPendingAction(null)}
+                              className="min-h-[34px] rounded-lg border border-[#C69C4A]/40 bg-[#FFFEFA] px-3 py-1 text-xs font-medium text-[#6C5B53] hover:text-[#241916] disabled:opacity-50"
+                            >
+                              Cancelar
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isDeletingNote}
+                              onClick={() => void handleConfirmDeleteNote(day.dia)}
+                              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-[#7A1E2E] px-3 py-1 text-xs font-semibold text-[#FAF6F0] hover:bg-[#5C1320] disabled:opacity-60"
+                            >
+                              {isDeletingNote ? 'Eliminando...' : 'Confirmar'}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {progress.canjeado && (
+                    <div className="mt-4 flex flex-col gap-2 border-t border-[#C69C4A]/20 pt-3">
+                      {!isConfirmingReactivateCoupon ? (
+                        <div className="flex justify-end">
+                          <button
+                            type="button"
+                            disabled={isCardBusy}
+                            onClick={() =>
+                              setPendingAction({ dia: day.dia, type: 'reactivate_coupon' })
+                            }
+                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-[#1E4332]/30 bg-[#1E4332]/8 px-3 py-1.5 text-xs font-semibold text-[#1E4332] transition-colors hover:border-[#1E4332]/50 hover:bg-[#1E4332]/15 disabled:opacity-50"
+                          >
+                            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Reactivar cupón</span>
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#1E4332]/30 bg-[#1E4332]/8 px-3 py-2.5">
+                          <span className="text-xs font-medium text-[#1E4332]">
+                            ¿Reactivar este cupón para que vuelva a estar disponible en Mis Vales?
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              disabled={isReactivatingCoupon}
+                              onClick={() => setPendingAction(null)}
+                              className="min-h-[34px] rounded-lg border border-[#C69C4A]/40 bg-[#FFFEFA] px-3 py-1 text-xs font-medium text-[#6C5B53] hover:text-[#241916] disabled:opacity-50"
+                            >
+                              Cancelar
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isReactivatingCoupon}
+                              onClick={() => void handleConfirmReactivateCoupon(day.dia)}
+                              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-[#1E4332] px-3 py-1 text-xs font-semibold text-[#FAF6F0] hover:bg-[#153124] disabled:opacity-60"
+                            >
+                              {isReactivatingCoupon ? 'Reactivando...' : 'Confirmar'}
+                            </button>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   )}
                 </article>
@@ -496,6 +690,25 @@ export const AdminSummaryPanel: React.FC<AdminSummaryPanelProps> = ({
           )}
         </section>
       </main>
+
+      {toast && (
+        <div
+          role={toast.type === 'error' ? 'alert' : 'status'}
+          aria-live="polite"
+          className={`fixed bottom-5 left-1/2 z-50 flex max-w-[92vw] -translate-x-1/2 items-center gap-2 rounded-2xl border px-4 py-3 text-xs font-semibold shadow-lg backdrop-blur-md transition-all ${
+            toast.type === 'success'
+              ? 'border-[#1E4332]/35 bg-[#1E4332] text-[#FAF6F0]'
+              : 'border-[#7A1E2E]/40 bg-[#7A1E2E] text-[#FAF6F0]'
+          }`}
+        >
+          {toast.type === 'success' ? (
+            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+          ) : (
+            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+          )}
+          <span>{toast.text}</span>
+        </div>
+      )}
     </div>
   );
 };
