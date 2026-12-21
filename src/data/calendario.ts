@@ -323,15 +323,15 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
   },
   {
     dia: 21,
-    titulo: 'Solsticio de invierno',
-    subtitulo: 'La noche más larga, abrazados',
+    titulo: 'Nuestro siguiente capítulo 💜',
+    subtitulo: 'Gracias por caminar este año a mi lado',
     interaccion: 'musica',
     categoriaEspecial: 'normal',
-    cancionTitulo: 'Bésame Mucho',
-    cancionArtista: 'Andrea Bocelli',
+    cancionTitulo: 'Take Two',
+    cancionArtista: 'BTS 💜',
     letraDestacada:
-      '“Bésame, bésame mucho, como si fuera esta noche la última vez…”',
-    enlaceMusica: 'https://www.youtube.com/results?search_query=Andrea+Bocelli+Besame+Mucho',
+      '“Yeah, we never felt so right when I got you by my side…” — Porque esta canción habla de agradecer todo lo vivido y empezar el siguiente capítulo junto a tí, de tu mano. Contigo quiero seguir coleccionando años, risas, llantos, ENOJOS ... y recuerdos sin miedo a soñar en grande. Gracias por ser mi luz en los días grises, no me cansaré de decir lo mucho que te amo y lo mucho que daría por verte feliz cada día de mi vida, vamos por nuestro Take Two mi vida. Te amo chaparrrita 💜',
+    enlaceMusica: 'https://music.youtube.com/watch?v=lwAHfOhOONw',
     plataformaMusica: 'YouTube',
   },
   {
