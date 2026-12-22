@@ -336,12 +336,13 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
   },
   {
     dia: 22,
-    titulo: 'Rasca la antesala festiva',
-    subtitulo: 'Un mimo previo a las fiestas',
+    titulo: 'Comodín de deseo especial',
+    subtitulo: 'Rasca y pide eso que siempre has querido hacer',
     interaccion: 'rasca_gana',
     categoriaEspecial: 'normal',
-    premioRasca: 'Botella de vino o chocolate artesanal para brindar',
-    detalleRasca: 'Guardado especialmente para abrir cuando pongamos nuestra playlist navideña.',
+    premioRasca: 'Comodín: algo que siempre hayas querido hacer',
+    detalleRasca:
+      'Tú decides qué es, cuándo y cómo: un plan, una cita, un lugar o una locura pendiente. Un mimo para concentirte antes de estas fiestas ❤️.',
   },
   {
     dia: 23,
