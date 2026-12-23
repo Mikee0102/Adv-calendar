@@ -353,8 +353,8 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
     codigoCupon: 'VISPERA-23',
     validezCupon: 'Válido hoy o mañana por la mañana',
     descripcionCupon:
-      'Vale por ir juntos a comprar pan dulce recién salido del horno y preparar la mesa sin estrés.',
-    mensajeWhatsapp: '¡Cupón del Día 23 listo! Vamos por pan calientito para Nochebuena.',
+      'Vale por ir juntos a hacer compras de panico para esta víspera y preparar la mesa sin estrés.',
+    mensajeWhatsapp: '¡Cupón del Día 23 listo! Vamos por pan calientito y cositas para Nochebuena.',
   },
   {
     dia: 24,
