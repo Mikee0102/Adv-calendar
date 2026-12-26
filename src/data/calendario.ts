@@ -2,7 +2,7 @@ import img1 from '../assets/images/Img1.jpg';
 import imgCafeHilen from '../assets/images/cafehilen.jpeg';
 import imgDia15 from '../assets/images/dia15.jpg';
 import imgBrindisAnoNuevo from '../assets/images/polaroid_brindis_ano_nuevo_1795853098887.jpg';
-import imgCafeInvierno from '../assets/images/polaroid_cafe_invierno_1795853097727.jpg';
+import imgDia28 from '../assets/images/dia28.jpg';
 import imgDia19 from '../assets/images/dia19.jpg';
 import imgNochebuenaMesa from '../assets/images/polaroid_nochebuena_mesa_1795853099404.jpg';
 import video5Dic from '../assets/images/video5dic - Trim.mp4';
@@ -381,15 +381,15 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
   },
   {
     dia: 26,
-    titulo: 'Recalentado y calma',
-    subtitulo: 'Un día lento para descansar',
+    titulo: 'Cupón oficial para una tardecita de caminata',
+    subtitulo: 'Tardecita despues de fiestas navideñas',
     interaccion: 'cupon',
     categoriaEspecial: 'normal',
-    codigoCupon: 'PIJAMA-26',
-    validezCupon: 'Válido todo el día',
+    codigoCupon: 'TARDESCAN-26',
+    validezCupon: 'Válido una tarde de las que queden',
     descripcionCupon:
-      'Permiso oficial para pasar el día en pijama, ver series seguidas y comer recalentado en el sillón.',
-    mensajeWhatsapp: '¡Canjeo el Día 26! Hoy es día oficial de pijama y descanso.',
+      'Permiso oficial para pasar la tarde juntos y despues un descansito',
+    mensajeWhatsapp: '¡Canjeo el Día 26! Hoy es día oficial de tardecita y descanso.',
   },
   {
     dia: 27,
@@ -406,23 +406,23 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
   },
   {
     dia: 28,
+    titulo: '(￣y▽￣)╭ Ohohoho.....',
+    subtitulo: 'Un día como hoy, hace un año',
+    interaccion: 'mensaje',
+    categoriaEspecial: 'normal',
+    foto: imgDia28,
+    pieFoto: 'Recuerdo perfectamente el mechón que te cortaste',
+    carta:
+      'Miro atrás estos meses y me doy cuenta de cuánto crecimos juntos. Incluso en días súper difíciles y estresantes supimos encontrarnos la mano. Me siento muy afortunado de empezar otro ciclo contigo. Y... ya poco más de un año de volver a hablarnos y un año desde ese "no eres tu soy yo" tuyo xd, que aún recuerdo y ahora solamente digo "No que no? xd". Mi vida, gracias por todo este tiempo y sobre todo gracias por darme la oportunidad de estar en tu vida y confiar en mí. Vienen etapas maaas difíciles (encontrar chamba). Pero ten por seguro que sin importar lo que venga, te apoyaré y estaré contigo pase lo que pase. Estoy muy feliz de tenerte en mi vida. Te amo',
+  },
+  {
+    dia: 29,
     titulo: 'Rasca un recuerdo del futuro',
     subtitulo: '¿Qué planeamos para el próximo año?',
     interaccion: 'rasca_gana',
     categoriaEspecial: 'normal',
     premioRasca: 'Planeación de nuestra primera escapada del año nuevo',
     detalleRasca: 'Esta noche elegimos destino en el mapa y empezamos a soñar las fechas.',
-  },
-  {
-    dia: 29,
-    titulo: 'Lo que nos dejó este año',
-    subtitulo: 'A tres días de despedir diciembre',
-    interaccion: 'mensaje',
-    categoriaEspecial: 'normal',
-    foto: imgCafeInvierno,
-    pieFoto: 'Últimos días con las luces encendidas',
-    carta:
-      'Miro atrás estos meses y me doy cuenta de cuánto crecimos juntos. Incluso en los días difíciles supimos encontrarnos la mano. Me siento muy afortunado de empezar otro ciclo contigo.',
   },
   {
     dia: 30,
