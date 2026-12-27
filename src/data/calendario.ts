@@ -393,16 +393,16 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
   },
   {
     dia: 27,
-    titulo: 'Melodía para cerrar la semana',
-    subtitulo: 'Una canción que siempre me recuerda a ti',
+    titulo: 'Dulces sueños contigo 💜',
+    subtitulo: 'Una canción suave para cerrar el día pensando en ti',
     interaccion: 'musica',
     categoriaEspecial: 'normal',
-    cancionTitulo: 'Eres',
-    cancionArtista: 'Café Tacvba',
+    cancionTitulo: 'Sweet Dreams (feat. Miguel)',
+    cancionArtista: 'j-hope (BTS) 💜',
     letraDestacada:
-      '“Eres lo que más quiero en este mundo, eso eres…”',
-    enlaceMusica: 'https://open.spotify.com/search/Eres%20Cafe%20Tacvba',
-    plataformaMusica: 'Spotify',
+      '“I just wanna love you like that…” — Porque estar contigo se siente justo así: un sueño bonito del que no quiero despertar. Quiero seguir cuidándote, consintiéndote y recordándote todos los días cuánto te amo. Sweet Dreams, mi vida 💜. Gracias por escuchar estas canciones que te he dedicado, quisiera dedicarte infinitas canciones pero, recuerda que la play list que hice fue pensando en tí, te dedicaré una y mil canciones siempre. Te amo. :3',
+    enlaceMusica: 'https://music.youtube.com/watch?v=EC7lohjEnO0&list=RDAMVMEC7lohjEnO0',
+    plataformaMusica: 'YouTube',
   },
   {
     dia: 28,
