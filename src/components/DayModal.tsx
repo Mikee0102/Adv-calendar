@@ -211,6 +211,34 @@ export const DayModal: React.FC<DayModalProps> = ({
                     </div>
                   </div>
                 )}
+
+                {item.enlaceEspecial && /^https?:\/\//i.test(item.enlaceEspecial) && (
+                  <div className="gift-shimmer rounded-3xl border-2 border-[#C69C4A] bg-gradient-to-br from-[#FFFEFA] via-[#FAF3E6] to-[#F3E5CA] p-5 shadow-sm">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#7A1E2E] text-[#D9B462]">
+                        <Gift className="h-5 w-5" aria-hidden="true" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-semibold tracking-wide text-[#8F651A] uppercase">
+                          Último regalo
+                        </p>
+                        <p className="text-sm leading-snug text-[#241916]">
+                          {item.enlaceEspecialDescripcion || 'Hay una sorpresa final esperándote.'}
+                        </p>
+                      </div>
+                    </div>
+
+                    <a
+                      href={item.enlaceEspecial}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#7A1E2E] px-6 py-3 text-sm font-semibold text-[#FAF6F0] transition-colors hover:bg-[#5C1320] active:scale-[0.99]"
+                    >
+                      <span>{item.enlaceEspecialTexto || 'Abrir regalo'}</span>
+                      <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    </a>
+                  </div>
+                )}
               </div>
             )}
 

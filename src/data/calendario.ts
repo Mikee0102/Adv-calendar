@@ -1,7 +1,7 @@
 import img1 from '../assets/images/Img1.jpg';
 import imgCafeHilen from '../assets/images/cafehilen.jpeg';
 import imgDia15 from '../assets/images/dia15.jpg';
-import imgBrindisAnoNuevo from '../assets/images/polaroid_brindis_ano_nuevo_1795853098887.jpg';
+import imgFoto45 from '../assets/images/foto45.webp';
 import imgDia28 from '../assets/images/dia28.jpg';
 import imgDia19 from '../assets/images/dia19.jpg';
 import imgNochebuenaMesa from '../assets/images/polaroid_nochebuena_mesa_1795853099404.jpg';
@@ -80,6 +80,10 @@ export interface DiaCalendario {
   /** Contenido para 'regalo_fisico' */
   pistaUbicacion?: string;
   pistaExtra?: string;
+  /** Enlace externo opcional (ej. regalo final) */
+  enlaceEspecial?: string;
+  enlaceEspecialTexto?: string;
+  enlaceEspecialDescripcion?: string;
 }
 
 export const CONFIG_CALENDARIO: ConfiguracionCalendario = {
@@ -444,9 +448,13 @@ export const DIAS_CALENDARIO: DiaCalendario[] = [
     interaccion: 'mensaje',
     categoriaEspecial: 'evento',
     etiquetaEspecial: 'Fin de Año',
-    foto: imgBrindisAnoNuevo,
+    foto: imgFoto45,
     pieFoto: '31 de diciembre · Nuestro último brindis del año',
     carta:
-      'Llegamos al día 31. Gracias por cada risa, cada abrazo y cada instante de este diciembre inolvidable. Cuando den las doce campanadas, mi único deseo es seguir escribiendo contigo cada página del año que empieza.',
+      'Llegamos al día 31. Gracias por cada risa, cada abrazo y cada instante de este diciembre inolvidable. Gracias por este mes, por ser mi razón para despertar cada día, espero te haya gustado esto. Cuando den las doce campanadas, mi único deseo es seguir escribiendo contigo cada página del año que empieza.',
+    enlaceEspecial: 'https://mikee0102.github.io/Re-View/',
+    enlaceEspecialTexto: 'Abrir tu último regalo',
+    enlaceEspecialDescripcion:
+      'Te preparé una última sorpresa especial para despedir este año juntos.',
   },
 ];
